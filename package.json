@@ -1,0 +1,12 @@
+{
+  "name": "oasis-tamale-preview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first dark-luxury menu, WhatsApp ordering, and private dining preview for Oasis Lounge Bar & Restaurant, Tamale.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
