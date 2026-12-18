@@ -1156,6 +1156,156 @@ a {
   box-shadow: 0 0 0 3px rgba(242, 92, 102, 0.24);
 }
 
+/* Interactive Tamale Delivery Area / Landmark Search Combobox */
+.landmark-combobox {
+  position: relative;
+}
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--sand);
+  opacity: 0.8;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.field-input-search {
+  padding-left: 38px;
+  padding-right: 38px;
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(246, 241, 231, 0.08);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.search-clear-btn:hover {
+  background: rgba(223, 193, 141, 0.20);
+  color: var(--chalk);
+}
+
+.search-clear-btn[hidden] {
+  display: none;
+}
+
+.landmark-dropdown {
+  margin-top: 6px;
+  max-height: 224px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-md);
+  background: #101216;
+  border: 1px solid var(--sand-border);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  padding: 4px;
+}
+
+.landmark-dropdown[hidden] {
+  display: none;
+}
+
+.landmark-dropdown-label {
+  padding: 6px 10px 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+
+.landmark-option {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.landmark-option:hover,
+.landmark-option.is-highlighted {
+  background: rgba(223, 193, 141, 0.13);
+}
+
+.landmark-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.landmark-option-area {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--chalk);
+  line-height: 1.25;
+}
+
+.landmark-option-sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.landmark-option-zone {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(246, 241, 231, 0.06);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--sand);
+  align-self: center;
+}
+
+.landmark-match {
+  color: var(--sand);
+  font-weight: 800;
+  background: transparent;
+}
+
+.landmark-option-custom {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 4px;
+  padding-top: 9px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.landmark-hint {
+  margin: 2px 0 0;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.landmark-hint.is-selected {
+  color: var(--palm);
+  font-weight: 600;
+}
+
 .form-error {
   margin: 0;
   font-size: 0.78rem;

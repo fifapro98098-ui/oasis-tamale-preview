@@ -15,6 +15,7 @@
   }
 
   const { business, categories, menuItems } = data;
+  const deliveryAreas = Array.isArray(data.deliveryAreas) ? data.deliveryAreas : [];
   const CURRENCY = business.currency || "GH₵";
 
   // Application State
@@ -22,7 +23,9 @@
     activeCategory: "all",
     selectedVariants: {}, // { [itemId]: variantId }
     cart: new Map(),      // cartKey -> { key, itemId, variantId, title, unitPrice, qty }
-    fulfillment: "pickup" // "pickup" | "delivery"
+    fulfillment: "pickup", // "pickup" | "delivery"
+    landmarkHighlightIdx: -1,
+    landmarkMatches: []
   };
 
   // Initialize default variant selection for multi-option menu items
@@ -82,6 +85,10 @@
     customerNameInput: document.getElementById("order-customer-name"),
     deliveryLandmarkGroup: document.getElementById("delivery-landmark-group"),
     deliveryLandmarkInput: document.getElementById("order-delivery-landmark"),
+    landmarkCombobox: document.getElementById("landmark-combobox"),
+    landmarkSuggestions: document.getElementById("landmark-suggestions"),
+    landmarkClearBtn: document.getElementById("landmark-clear-btn"),
+    landmarkHint: document.getElementById("landmark-hint"),
     orderFormError: document.getElementById("order-form-error"),
     cartDemoNote: document.getElementById("cart-demo-route-note"),
 
@@ -619,8 +626,172 @@
     if (!isDelivery) {
       els.deliveryLandmarkInput.classList.remove("is-invalid");
       els.deliveryLandmarkInput.removeAttribute("aria-invalid");
+      closeLandmarkDropdown();
     }
     hideFormError(els.orderFormError);
+  }
+
+  /* --------------------------------------------------------------------------
+     LIVE TAMALE DELIVERY AREA / LANDMARK SEARCH COMBOBOX
+     -------------------------------------------------------------------------- */
+
+  function escapeRegExp(str) {
+    return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlightMatch(text, query) {
+    const safeText = escapeHtml(text);
+    const trimmed = String(query || "").trim();
+    if (!trimmed) return safeText;
+    const tokens = trimmed
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(escapeRegExp);
+    if (tokens.length === 0) return safeText;
+    const regex = new RegExp(`(${tokens.join("|")})`, "gi");
+    return safeText.replace(regex, '<mark class="landmark-match">$1</mark>');
+  }
+
+  function filterDeliveryAreas(query) {
+    const q = String(query || "").trim().toLowerCase();
+    if (!q) {
+      return deliveryAreas.slice(0, 8);
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return deliveryAreas
+      .map((item) => {
+        const haystack = `${item.area} ${item.landmark} ${item.zone}`.toLowerCase();
+        const matchesAll = tokens.every((t) => haystack.includes(t));
+        if (!matchesAll) return null;
+        // Prioritize area prefix matches over landmark substring matches
+        const startsArea = item.area.toLowerCase().startsWith(q) ? 2 : 0;
+        const inArea = item.area.toLowerCase().includes(q) ? 1 : 0;
+        return { item, score: startsArea + inArea };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map((entry) => entry.item);
+  }
+
+  function updateLandmarkClearButton() {
+    if (!els.landmarkClearBtn || !els.deliveryLandmarkInput) return;
+    els.landmarkClearBtn.hidden = els.deliveryLandmarkInput.value.length === 0;
+  }
+
+  function setLandmarkHint(text, isSelected = false) {
+    if (!els.landmarkHint) return;
+    els.landmarkHint.textContent = text;
+    els.landmarkHint.classList.toggle("is-selected", isSelected);
+  }
+
+  function closeLandmarkDropdown() {
+    if (!els.landmarkSuggestions || !els.deliveryLandmarkInput) return;
+    els.landmarkSuggestions.hidden = true;
+    els.deliveryLandmarkInput.setAttribute("aria-expanded", "false");
+    state.landmarkHighlightIdx = -1;
+  }
+
+  function selectLandmarkValue(value, isPreset = false) {
+    if (!els.deliveryLandmarkInput) return;
+    els.deliveryLandmarkInput.value = value;
+    els.deliveryLandmarkInput.classList.remove("is-invalid");
+    els.deliveryLandmarkInput.removeAttribute("aria-invalid");
+    hideFormError(els.orderFormError);
+    updateLandmarkClearButton();
+    closeLandmarkDropdown();
+    setLandmarkHint(
+      isPreset
+        ? "✓ Delivery area selected — you can add your gate or house note if needed."
+        : "✓ Custom Tamale landmark set.",
+      true
+    );
+  }
+
+  function renderLandmarkSuggestions(query) {
+    if (!els.landmarkSuggestions || !els.deliveryLandmarkInput) return;
+    const trimmed = String(query || "").trim();
+    const matches = filterDeliveryAreas(trimmed);
+    const options = matches.map((entry) => ({
+      value: `${entry.area} (${entry.landmark})`,
+      area: entry.area,
+      landmark: entry.landmark,
+      zone: entry.zone,
+      isCustom: false
+    }));
+
+    // Always offer a one-tap "Use custom landmark" row when typing something specific
+    if (
+      trimmed.length >= 2 &&
+      !options.some((o) => o.value.toLowerCase() === trimmed.toLowerCase())
+    ) {
+      options.push({
+        value: trimmed,
+        area: `Use "${trimmed}"`,
+        landmark: "Custom Tamale delivery location",
+        zone: "Custom",
+        isCustom: true
+      });
+    }
+
+    state.landmarkMatches = options;
+    state.landmarkHighlightIdx = options.length > 0 && trimmed.length > 0 ? 0 : -1;
+
+    const headerLabel = trimmed
+      ? matches.length > 0
+        ? `Matching Tamale Areas (${matches.length})`
+        : "No preset match — use custom landmark"
+      : "Popular Tamale Delivery Areas";
+
+    const rowsHtml = options
+      .map((opt, idx) => {
+        const isHighlighted = idx === state.landmarkHighlightIdx;
+        const areaHtml = opt.isCustom
+          ? escapeHtml(opt.area)
+          : highlightMatch(opt.area, trimmed);
+        const subHtml = opt.isCustom
+          ? escapeHtml(opt.landmark)
+          : highlightMatch(opt.landmark, trimmed);
+        return `
+          <button
+            type="button"
+            role="option"
+            aria-selected="${isHighlighted ? "true" : "false"}"
+            class="landmark-option ${opt.isCustom ? "landmark-option-custom" : ""} ${isHighlighted ? "is-highlighted" : ""}"
+            data-landmark-idx="${idx}"
+          >
+            <span class="landmark-option-main">
+              <span class="landmark-option-area">${areaHtml}</span>
+              <span class="landmark-option-sub">${subHtml}</span>
+            </span>
+            <span class="landmark-option-zone">${escapeHtml(opt.zone)}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.landmarkSuggestions.innerHTML = `
+      <div class="landmark-dropdown-label">${escapeHtml(headerLabel)}</div>
+      ${rowsHtml}
+    `;
+    els.landmarkSuggestions.hidden = false;
+    els.deliveryLandmarkInput.setAttribute("aria-expanded", "true");
+  }
+
+  function highlightLandmarkOption(nextIdx) {
+    if (!els.landmarkSuggestions || state.landmarkMatches.length === 0) return;
+    const total = state.landmarkMatches.length;
+    state.landmarkHighlightIdx = ((nextIdx % total) + total) % total;
+
+    const optionNodes = els.landmarkSuggestions.querySelectorAll("[data-landmark-idx]");
+    optionNodes.forEach((node, idx) => {
+      const active = idx === state.landmarkHighlightIdx;
+      node.classList.toggle("is-highlighted", active);
+      node.setAttribute("aria-selected", String(active));
+      if (active) {
+        node.scrollIntoView({ block: "nearest" });
+      }
+    });
   }
 
   function showFormError(el, message) {
@@ -782,12 +953,93 @@
 
     els.backdrop.addEventListener("click", closeAllSheets);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeAllSheets();
+      if (e.key === "Escape") {
+        if (els.landmarkSuggestions && !els.landmarkSuggestions.hidden) {
+          closeLandmarkDropdown();
+          return;
+        }
+        closeAllSheets();
+      }
     });
 
     // Fulfillment Toggle
     els.togglePickupBtn.addEventListener("click", () => setFulfillment("pickup"));
     els.toggleDeliveryBtn.addEventListener("click", () => setFulfillment("delivery"));
+
+    // Live Tamale Delivery Area / Landmark Search Bar
+    if (els.deliveryLandmarkInput && els.landmarkSuggestions) {
+      els.deliveryLandmarkInput.addEventListener("focus", () => {
+        if (state.fulfillment === "delivery") {
+          renderLandmarkSuggestions(els.deliveryLandmarkInput.value);
+          updateLandmarkClearButton();
+        }
+      });
+
+      els.deliveryLandmarkInput.addEventListener("input", () => {
+        updateLandmarkClearButton();
+        setLandmarkHint("Pick a Tamale area or type your exact gate / street landmark.", false);
+        renderLandmarkSuggestions(els.deliveryLandmarkInput.value);
+      });
+
+      els.deliveryLandmarkInput.addEventListener("keydown", (e) => {
+        if (els.landmarkSuggestions.hidden) {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            renderLandmarkSuggestions(els.deliveryLandmarkInput.value);
+          }
+          return;
+        }
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          highlightLandmarkOption(state.landmarkHighlightIdx + 1);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          highlightLandmarkOption(state.landmarkHighlightIdx - 1);
+        } else if (e.key === "Enter" && state.landmarkHighlightIdx >= 0) {
+          const picked = state.landmarkMatches[state.landmarkHighlightIdx];
+          if (picked) {
+            e.preventDefault();
+            selectLandmarkValue(picked.value, !picked.isCustom);
+          }
+        }
+      });
+
+      // Prevent input blur before mobile tap / desktop click registers on a suggestion
+      els.landmarkSuggestions.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+      });
+
+      els.landmarkSuggestions.addEventListener("click", (e) => {
+        const optBtn = e.target.closest("[data-landmark-idx]");
+        if (!optBtn) return;
+        const idx = Number(optBtn.getAttribute("data-landmark-idx"));
+        const picked = state.landmarkMatches[idx];
+        if (picked) {
+          selectLandmarkValue(picked.value, !picked.isCustom);
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          els.landmarkCombobox &&
+          !els.landmarkCombobox.contains(e.target) &&
+          !els.landmarkSuggestions.hidden
+        ) {
+          closeLandmarkDropdown();
+        }
+      });
+    }
+
+    if (els.landmarkClearBtn && els.deliveryLandmarkInput) {
+      els.landmarkClearBtn.addEventListener("click", () => {
+        els.deliveryLandmarkInput.value = "";
+        updateLandmarkClearButton();
+        setLandmarkHint("Pick a Tamale area or type your exact gate / street landmark.", false);
+        renderLandmarkSuggestions("");
+        els.deliveryLandmarkInput.focus();
+      });
+    }
 
     // Clear input invalid highlights on typing
     [

@@ -360,12 +360,59 @@
           <label class="field-label" for="order-delivery-landmark">
             Delivery Area / Landmark in Tamale *
           </label>
-          <input
-            type="text"
-            id="order-delivery-landmark"
-            class="field-input"
-            placeholder="e.g. Kalpohin Estate (Near Total Filling Station)"
-          />
+          <div class="landmark-combobox" id="landmark-combobox">
+            <div class="search-input-wrap">
+              <svg
+                class="search-input-icon"
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="order-delivery-landmark"
+                class="field-input field-input-search"
+                placeholder="Search Tamale area or landmark (e.g. Kalpohin, UDS, Kanvili...)"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="landmark-suggestions"
+                aria-haspopup="listbox"
+              />
+              <button
+                type="button"
+                class="search-clear-btn"
+                id="landmark-clear-btn"
+                aria-label="Clear delivery area"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+
+            <div
+              class="landmark-dropdown"
+              id="landmark-suggestions"
+              role="listbox"
+              aria-label="Tamale delivery areas and landmarks"
+              hidden
+            >
+              <!-- Populated live as the user types -->
+            </div>
+          </div>
+          <p class="landmark-hint" id="landmark-hint">
+            Pick a Tamale area or type your exact gate / street landmark.
+          </p>
         </div>
 
         <p class="form-error" id="order-form-error" role="alert" hidden></p>

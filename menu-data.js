@@ -66,7 +66,7 @@ const RESTAURANT_DATA = {
       pickupLabel: "Pickup at Rice City",
       deliveryLabel: "Delivery in Tamale",
       deliveryFeeNote: "Delivery rider fee paid separately on arrival",
-      landmarkPlaceholder: "e.g. Kalpohin Estate (Near Total Filling Station)"
+      landmarkPlaceholder: "Search Tamale area or landmark (e.g. Kalpohin, UDS, Kanvili...)"
     },
 
     reservations: {
@@ -87,6 +87,39 @@ const RESTAURANT_DATA = {
         "https://www.google.com/maps/dir/?api=1&destination=Oasis+Lounge+Bar+%26+Restaurant,+846+Rice+City,+Gumani,+Tamale"
     }
   },
+
+  deliveryAreas: [
+    { area: "Rice City, Gumani", landmark: "Near Ecobank / Oasis Lounge", zone: "Gumani" },
+    { area: "Kanvili", landmark: "Near NOBISCO / Kanvili Kpawmo Rd", zone: "Kanvili" },
+    { area: "Kalpohin Estate", landmark: "Near Total Filling Station", zone: "Kalpohin" },
+    { area: "Russian Bungalows", landmark: "Near Regional Coordinating Council", zone: "Central" },
+    { area: "Education Ridge", landmark: "Near TAMASCO / Ridge Junction", zone: "Ridge" },
+    { area: "Tamale Teaching Hospital (TTH)", landmark: "Hospital Rd / Main Gate", zone: "TTH" },
+    { area: "UDS Dungu Campus", landmark: "UDS Main Gate / Hostels", zone: "Dungu" },
+    { area: "UDS City Campus", landmark: "Near Choggu Roundabout", zone: "Choggu" },
+    { area: "Tamale Technical University (TaTU)", landmark: "TaTU Main Gate / Education Ridge", zone: "TaTU" },
+    { area: "Jisonayili", landmark: "Near Jisonayili Rd / Mosque", zone: "Jisonayili" },
+    { area: "Choggu", landmark: "Choggu Hilltop / Roundabout", zone: "Choggu" },
+    { area: "Sagnarigu", landmark: "Sagnarigu Municipal / Kukoo", zone: "Sagnarigu" },
+    { area: "Tamale Central / Jubilee Park", landmark: "Near Melcom / Central Market", zone: "Central" },
+    { area: "Lamashegu", landmark: "Near Lamashegu Market / Junction", zone: "Lamashegu" },
+    { area: "Vittin", landmark: "Near Vittin Estates / Yendi Rd", zone: "Vittin" },
+    { area: "Sakasaka", landmark: "Near Sakasaka Quarters / Central", zone: "Sakasaka" },
+    { area: "Kukuo", landmark: "Near Kukuo Market / Hospital Rd", zone: "Kukuo" },
+    { area: "Nyohini", landmark: "Near Nyohini Roundabout / Stadium Rd", zone: "Nyohini" },
+    { area: "Alhaji Aliu Mahama Sports Stadium", landmark: "Stadium Main Gate / Kaladan", zone: "Kaladan" },
+    { area: "Airport Residential Area", landmark: "Near Tamale International Airport", zone: "Airport" },
+    { area: "Fuo", landmark: "Near Fuo / Salaga Road", zone: "Fuo" },
+    { area: "Zogbeli", landmark: "Near Zogbeli Junction / Central", zone: "Zogbeli" },
+    { area: "Changli", landmark: "Near Changli / Aboabo Rd", zone: "Changli" },
+    { area: "Aboabo", landmark: "Near Aboabo Market / Central", zone: "Aboabo" },
+    { area: "Tishigu", landmark: "Near Tishigu / Dakpema Palace", zone: "Tishigu" },
+    { area: "Gbalahi", landmark: "Near Gbalahi / Airport Rd", zone: "Gbalahi" },
+    { area: "Wurishe", landmark: "Near Wurishe / Hospital Rd", zone: "Wurishe" },
+    { area: "Radach Lodge & Conference Centre", landmark: "Lamakara / Bolga Rd", zone: "Lamakara" },
+    { area: "Mariam Hotel / Modern City Area", landmark: "Hospital Rd / Kaladan", zone: "Central" },
+    { area: "Gariba Lodge Area", landmark: "Near Bolga Road / Kanvili", zone: "Kanvili" }
+  ],
 
   categories: [
     { id: "all", label: "All Dishes" },
