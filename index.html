@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oasis Lounge Bar &amp; Restaurant — Tamale's Favorite Lounge &amp; Northern Kitchen</title>
+  <meta
+    name="description"
+    content="Order signature charcoal-grilled Guinea Fowl Shakuya, Oasis Special Jollof, Banku &amp; Tilapia, or book Private Dining at Oasis Lounge Bar &amp; Restaurant, 846 Rice City, Gumani, Tamale."
+  />
+  <meta name="theme-color" content="#0D0D0F" />
+
+  <!-- Preconnect & Google Fonts (Playfair Display + Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="preload" as="image" href="assets/hero-lounge.webp" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 1. STICKY TOP BAR -->
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="#hero" class="brand" aria-label="Oasis Lounge Bar &amp; Restaurant Home">
+        <span class="brand-wordmark" id="brand-wordmark">OASIS</span>
+        <span class="brand-subtitle" id="brand-subtitle">Lounge Bar &amp; Restaurant</span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="status-badge" id="live-status-badge" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="live-status-text">Open until 11 PM</span>
+        </div>
+        <a href="#menu" class="topbar-order-btn" id="topbar-order-btn">Order</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. ABOVE-THE-FOLD HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          id="hero-image"
+          src="assets/hero-lounge.webp"
+          alt="Oasis Lounge evening dining spread in Tamale"
+          width="1280"
+          height="720"
+          fetchpriority="high"
+        />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="social-proof-pill" id="hero-social-proof">
+          <span class="social-proof-star" aria-hidden="true">★</span>
+          <span id="hero-social-proof-text">4.3 · 815+ Google Reviews · Rice City, Gumani</span>
+        </div>
+
+        <h1 class="hero-headline" id="hero-headline">
+          Tamale's Favorite Lounge &amp; Northern Kitchen.
+        </h1>
+
+        <p class="hero-subheadline" id="hero-subheadline">
+          Signature charcoal-grilled guinea fowl, fiery northern shakuya, smoky jollof, chilled drinks, and air-conditioned private dining in Gumani.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#menu" class="btn btn-primary" id="hero-order-cta">
+            Order Food Now
+          </a>
+          <button
+            type="button"
+            class="btn btn-outline"
+            id="hero-book-cta"
+            aria-haspopup="dialog"
+            aria-controls="reservation-modal"
+          >
+            Book Table / Private Dining
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE MENU WITH LIVE CATEGORY FILTER -->
+    <section class="menu-section" id="menu" aria-labelledby="menu-heading">
+      <div class="container">
+        <!-- Preview Demo Safety/Expectation Banner -->
+        <div class="preview-banner" id="preview-demo-banner" role="status">
+          <span class="preview-banner-icon" aria-hidden="true">◆</span>
+          <span id="preview-demo-banner-text">
+            Preview Demo — Current 2026 menu prices &amp; full drinks list will be synced before launch.
+          </span>
+        </div>
+
+        <div class="section-header">
+          <span class="section-eyebrow">Kitchen &amp; Charcoal Grill</span>
+          <h2 class="section-title" id="menu-heading">Signature Menu</h2>
+        </div>
+
+        <div class="category-bar-wrap">
+          <div
+            class="category-bar"
+            id="category-filter-bar"
+            role="tablist"
+            aria-label="Menu Categories"
+          >
+            <!-- Populated dynamically from menu-data.js -->
+          </div>
+        </div>
+
+        <div class="menu-grid" id="menu-grid">
+          <!-- Menu cards rendered dynamically from menu-data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5B. PRIVATE DINING & HIGH-TICKET GROUP CALLOUT -->
+    <section class="private-dining-strip" aria-labelledby="private-dining-heading">
+      <div class="container">
+        <div class="private-dining-card">
+          <div class="private-dining-copy">
+            <span class="section-eyebrow">Group &amp; Corporate Hospitality</span>
+            <h2 class="private-dining-title" id="private-dining-heading">
+              Private Dining Room, Happy Hour &amp; Group Tables
+            </h2>
+            <p class="private-dining-text" id="private-dining-desc">
+              Host corporate lunches, birthday dinners, NGO team gatherings, or happy hour groups in our air-conditioned Private Dining Room or Main Lounge.
+            </p>
+            <div class="private-dining-perks" style="margin-top: 12px;">
+              <span class="perk-chip">Private Dining Room</span>
+              <span class="perk-chip">Happy Hour Cocktails</span>
+              <span class="perk-chip">Group &amp; Buffet Platters</span>
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="section-book-cta"
+              aria-haspopup="dialog"
+              aria-controls="reservation-modal"
+            >
+              Reserve Table / Private Room
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. LOCATION, HOURS & DIRECT CONTACT FOOTER -->
+  <footer class="site-footer" id="location">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 18px;">
+        <span class="section-eyebrow">Visit or Call Oasis</span>
+        <h2 class="section-title">Location, Hours &amp; Direct Lines</h2>
+      </div>
+
+      <div class="footer-grid">
+        <!-- Embedded Google Maps + 1-tap Get Directions -->
+        <div class="map-card">
+          <iframe
+            id="google-map-iframe"
+            class="map-frame"
+            title="Oasis Lounge Bar and Restaurant Map — 846 Rice City, Gumani, Tamale"
+            src="https://maps.google.com/maps?q=Oasis%20Lounge%20Bar%20and%20Restaurant%20846%20Rice%20City%20Gumani%20Tamale&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <div class="map-card-bar">
+            <span class="map-address" id="footer-address">846 Rice City, Gumani, Tamale</span>
+            <a
+              id="get-directions-btn"
+              class="directions-btn"
+              href="https://www.google.com/maps/dir/?api=1&destination=Oasis+Lounge+Bar+%26+Restaurant,+846+Rice+City,+Gumani,+Tamale"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get Directions →
+            </a>
+          </div>
+        </div>
+
+        <!-- Hours & Direct Click-to-Call Numbers -->
+        <div class="contact-card">
+          <div>
+            <div class="info-block-label">Opening Hours</div>
+            <p class="info-block-value" id="footer-hours">
+              Monday – Sunday, 9:00 AM – 11:00 PM
+            </p>
+          </div>
+
+          <div>
+            <div class="info-block-label">Address</div>
+            <p class="info-block-value" id="footer-address-detail">
+              846 Rice City, Gumani, Tamale, Northern Region
+            </p>
+          </div>
+
+          <div>
+            <div class="info-block-label" style="margin-bottom: 8px;">Direct Tap-to-Call</div>
+            <div class="phone-buttons" id="footer-phone-buttons">
+              <a class="tel-btn" href="tel:+233543564353" id="tel-btn-primary">
+                <span class="tel-number">+233 54 356 4353</span>
+                <span class="tel-tag">Call Now</span>
+              </a>
+              <a class="tel-btn" href="tel:+233209846985" id="tel-btn-secondary">
+                <span class="tel-number">+233 20 984 6985</span>
+                <span class="tel-tag">Call Now</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span id="footer-copyright">© 2026 Oasis Lounge Bar &amp; Restaurant · Rice City, Gumani, Tamale</span>
+        <span>Fast Mobile Ordering &amp; Private Dining</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 4A. STICKY BOTTOM CART BAR -->
+  <div class="sticky-cart-wrap" id="sticky-cart-wrap" aria-live="polite">
+    <button
+      type="button"
+      class="sticky-cart-btn"
+      id="sticky-cart-btn"
+      aria-haspopup="dialog"
+      aria-controls="cart-drawer"
+    >
+      <span class="sticky-cart-summary" id="sticky-cart-summary">0 items · GH₵ 0</span>
+      <span class="sticky-cart-cta">View Order →</span>
+    </button>
+  </div>
+
+  <!-- SHARED OVERLAY BACKDROP -->
+  <div class="backdrop" id="sheet-backdrop" aria-hidden="true"></div>
+
+  <!-- 4B. CART & WHATSAPP ORDER DRAWER -->
+  <aside
+    class="drawer"
+    id="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+    aria-hidden="true"
+  >
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="cart-drawer-title">Your Order</h2>
+      <button
+        type="button"
+        class="sheet-close-btn"
+        id="close-cart-btn"
+        aria-label="Close order drawer"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="cart-items-list" id="cart-items-list">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="cart-subtotal-row">
+        <span class="cart-subtotal-label">Subtotal</span>
+        <span class="cart-subtotal-amount" id="cart-subtotal-amount">GH₵ 0</span>
+      </div>
+
+      <form id="whatsapp-order-form" class="form-stack" novalidate>
+        <div>
+          <div class="field-label" style="margin-bottom: 6px;">Order Type</div>
+          <div class="fulfillment-toggle" role="radiogroup" aria-label="Order fulfillment type">
+            <button
+              type="button"
+              class="fulfillment-option is-active"
+              id="toggle-pickup-btn"
+              data-fulfillment="pickup"
+              role="radio"
+              aria-checked="true"
+            >
+              Pickup at Rice City
+            </button>
+            <button
+              type="button"
+              class="fulfillment-option"
+              id="toggle-delivery-btn"
+              data-fulfillment="delivery"
+              role="radio"
+              aria-checked="false"
+            >
+              Delivery in Tamale
+            </button>
+          </div>
+
+          <div class="delivery-fee-note" id="delivery-fee-note">
+            <span aria-hidden="true">ℹ</span>
+            <span id="delivery-fee-note-text">Delivery rider fee paid separately on arrival</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="order-customer-name">Your Name *</label>
+          <input
+            type="text"
+            id="order-customer-name"
+            class="field-input"
+            placeholder="e.g. Kwame"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="field-group" id="delivery-landmark-group" hidden>
+          <label class="field-label" for="order-delivery-landmark">
+            Delivery Area / Landmark in Tamale *
+          </label>
+          <input
+            type="text"
+            id="order-delivery-landmark"
+            class="field-input"
+            placeholder="e.g. Kalpohin Estate (Near Total Filling Station)"
+          />
+        </div>
+
+        <p class="form-error" id="order-form-error" role="alert" hidden></p>
+
+        <button type="submit" class="whatsapp-submit-btn" id="send-whatsapp-order-btn">
+          <span>Send Order on WhatsApp</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <p class="demo-route-note" id="cart-demo-route-note">
+          Demo safety active: test orders route to preview WhatsApp, never Oasis's live kitchen phone.
+        </p>
+      </form>
+    </div>
+  </aside>
+
+  <!-- 5. PRIVATE DINING & TABLE RESERVATION MODAL -->
+  <section
+    class="modal"
+    id="reservation-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reservation-modal-title"
+    aria-hidden="true"
+  >
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="reservation-modal-title">Book Table / Private Dining</h2>
+      <button
+        type="button"
+        class="sheet-close-btn"
+        id="close-reservation-btn"
+        aria-label="Close reservation modal"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <form id="reservation-form" class="form-stack" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="res-name">Your Name *</label>
+          <input
+            type="text"
+            id="res-name"
+            class="field-input"
+            placeholder="e.g. Amina Sulemana"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="res-date">Date *</label>
+            <input type="date" id="res-date" class="field-input" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="res-time">Time *</label>
+            <input type="time" id="res-time" class="field-input" value="19:00" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="res-guests">Number of Guests *</label>
+            <input
+              type="number"
+              id="res-guests"
+              class="field-input"
+              min="1"
+              max="120"
+              value="4"
+              inputmode="numeric"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="res-seating">Seating Type *</label>
+            <select id="res-seating" class="field-input" required>
+              <option value="Main Lounge">Main Lounge</option>
+              <option value="Private Dining Room">Private Dining Room</option>
+              <option value="Happy Hour / Group">Happy Hour / Group</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="form-error" id="res-form-error" role="alert" hidden></p>
+
+        <button type="submit" class="whatsapp-submit-btn" id="send-reservation-btn">
+          <span>Request Booking on WhatsApp</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <p class="demo-route-note" id="res-demo-route-note">
+          Demo safety active: test bookings route to preview WhatsApp, never Oasis's live desk phone.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

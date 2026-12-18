@@ -1,0 +1,870 @@
+/**
+ * OASIS LOUNGE BAR & RESTAURANT — INTERACTIVE FRONTEND APPLICATION
+ * ----------------------------------------------------------------
+ * Pure Vanilla JS: zero frameworks, zero dependencies, instant 3G execution.
+ * Reads all restaurant config & dishes from window.RESTAURANT_DATA (menu-data.js).
+ */
+
+(function () {
+  "use strict";
+
+  const data = window.RESTAURANT_DATA;
+  if (!data || !data.business || !Array.isArray(data.menuItems)) {
+    console.error("RESTAURANT_DATA is missing or malformed. Check menu-data.js.");
+    return;
+  }
+
+  const { business, categories, menuItems } = data;
+  const CURRENCY = business.currency || "GH₵";
+
+  // Application State
+  const state = {
+    activeCategory: "all",
+    selectedVariants: {}, // { [itemId]: variantId }
+    cart: new Map(),      // cartKey -> { key, itemId, variantId, title, unitPrice, qty }
+    fulfillment: "pickup" // "pickup" | "delivery"
+  };
+
+  // Initialize default variant selection for multi-option menu items
+  menuItems.forEach((item) => {
+    if (Array.isArray(item.variants) && item.variants.length > 0) {
+      state.selectedVariants[item.id] = item.variants[0].id;
+    }
+  });
+
+  // DOM References
+  const els = {
+    wordmark: document.getElementById("brand-wordmark"),
+    subtitle: document.getElementById("brand-subtitle"),
+    statusBadge: document.getElementById("live-status-badge"),
+    statusText: document.getElementById("live-status-text"),
+
+    heroImage: document.getElementById("hero-image"),
+    heroSocialProofText: document.getElementById("hero-social-proof-text"),
+    heroHeadline: document.getElementById("hero-headline"),
+    heroSubheadline: document.getElementById("hero-subheadline"),
+    heroOrderCta: document.getElementById("hero-order-cta"),
+    heroBookCta: document.getElementById("hero-book-cta"),
+    sectionBookCta: document.getElementById("section-book-cta"),
+
+    previewBanner: document.getElementById("preview-demo-banner"),
+    previewBannerText: document.getElementById("preview-demo-banner-text"),
+    categoryBar: document.getElementById("category-filter-bar"),
+    menuGrid: document.getElementById("menu-grid"),
+
+    privateDiningDesc: document.getElementById("private-dining-desc"),
+
+    mapIframe: document.getElementById("google-map-iframe"),
+    footerAddress: document.getElementById("footer-address"),
+    footerAddressDetail: document.getElementById("footer-address-detail"),
+    directionsBtn: document.getElementById("get-directions-btn"),
+    footerHours: document.getElementById("footer-hours"),
+    footerPhones: document.getElementById("footer-phone-buttons"),
+    footerCopyright: document.getElementById("footer-copyright"),
+
+    stickyCartWrap: document.getElementById("sticky-cart-wrap"),
+    stickyCartBtn: document.getElementById("sticky-cart-btn"),
+    stickyCartSummary: document.getElementById("sticky-cart-summary"),
+
+    backdrop: document.getElementById("sheet-backdrop"),
+
+    cartDrawer: document.getElementById("cart-drawer"),
+    closeCartBtn: document.getElementById("close-cart-btn"),
+    cartItemsList: document.getElementById("cart-items-list"),
+    cartSubtotalAmount: document.getElementById("cart-subtotal-amount"),
+    orderForm: document.getElementById("whatsapp-order-form"),
+    togglePickupBtn: document.getElementById("toggle-pickup-btn"),
+    toggleDeliveryBtn: document.getElementById("toggle-delivery-btn"),
+    deliveryFeeNoteText: document.getElementById("delivery-fee-note-text"),
+    customerNameInput: document.getElementById("order-customer-name"),
+    deliveryLandmarkGroup: document.getElementById("delivery-landmark-group"),
+    deliveryLandmarkInput: document.getElementById("order-delivery-landmark"),
+    orderFormError: document.getElementById("order-form-error"),
+    cartDemoNote: document.getElementById("cart-demo-route-note"),
+
+    resModal: document.getElementById("reservation-modal"),
+    closeResBtn: document.getElementById("close-reservation-btn"),
+    resForm: document.getElementById("reservation-form"),
+    resName: document.getElementById("res-name"),
+    resDate: document.getElementById("res-date"),
+    resTime: document.getElementById("res-time"),
+    resGuests: document.getElementById("res-guests"),
+    resSeating: document.getElementById("res-seating"),
+    resFormError: document.getElementById("res-form-error"),
+    resDemoNote: document.getElementById("res-demo-route-note")
+  };
+
+  /* --------------------------------------------------------------------------
+     UTILITIES
+     -------------------------------------------------------------------------- */
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatMoney(amount) {
+    const num = Number(amount) || 0;
+    const formatted = Number.isInteger(num)
+      ? num.toLocaleString("en-US")
+      : num.toFixed(2);
+    return `${CURRENCY} ${formatted}`;
+  }
+
+  function sanitizePhoneDigits(phone) {
+    return String(phone || "").replace(/[^\d]/g, "");
+  }
+
+  function getActiveWhatsAppNumber() {
+    const raw = business.demoMode
+      ? business.demoWhatsappNumber
+      : business.liveWhatsappNumber;
+    return sanitizePhoneDigits(raw);
+  }
+
+  function openWhatsAppUrl(url) {
+    window.__LAST_WHATSAPP_URL__ = url;
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+    if (!win) {
+      window.location.href = url;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     STATIC BUSINESSHYDRATION & LIVE CLOCK BADGE
+     -------------------------------------------------------------------------- */
+
+  function hydrateBusinessDetails() {
+    if (els.wordmark) els.wordmark.textContent = business.wordmark;
+    if (els.subtitle) els.subtitle.textContent = business.subtitle;
+
+    if (business.hero) {
+      const cleanSocial = String(business.hero.socialProof || "").replace(/^★\s*/, "");
+      if (els.heroSocialProofText) els.heroSocialProofText.textContent = cleanSocial;
+      if (els.heroHeadline) els.heroHeadline.textContent = business.hero.headline;
+      if (els.heroSubheadline) els.heroSubheadline.textContent = business.hero.subheadline;
+      if (els.heroImage && business.hero.image) els.heroImage.src = business.hero.image;
+      if (els.heroOrderCta && business.hero.primaryCta) {
+        els.heroOrderCta.textContent = business.hero.primaryCta;
+      }
+      if (els.heroBookCta && business.hero.secondaryCta) {
+        els.heroBookCta.textContent = business.hero.secondaryCta;
+      }
+    }
+
+    // Preview Demo Banner & Demo Route Footnotes
+    if (els.previewBanner) {
+      if (business.demoMode && business.previewBannerText) {
+        els.previewBanner.hidden = false;
+        if (els.previewBannerText) {
+          els.previewBannerText.textContent = business.previewBannerText;
+        }
+      } else {
+        els.previewBanner.hidden = true;
+      }
+    }
+    if (els.cartDemoNote) els.cartDemoNote.hidden = !business.demoMode;
+    if (els.resDemoNote) els.resDemoNote.hidden = !business.demoMode;
+
+    // Fulfillment labels
+    if (business.fulfillment) {
+      if (els.togglePickupBtn) {
+        els.togglePickupBtn.textContent = business.fulfillment.pickupLabel;
+      }
+      if (els.toggleDeliveryBtn) {
+        els.toggleDeliveryBtn.textContent = business.fulfillment.deliveryLabel;
+      }
+      if (els.deliveryFeeNoteText) {
+        els.deliveryFeeNoteText.textContent = business.fulfillment.deliveryFeeNote;
+      }
+      if (els.deliveryLandmarkInput && business.fulfillment.landmarkPlaceholder) {
+        els.deliveryLandmarkInput.placeholder = business.fulfillment.landmarkPlaceholder;
+      }
+    }
+
+    // Reservation options
+    if (business.reservations) {
+      if (els.privateDiningDesc && business.reservations.description) {
+        els.privateDiningDesc.textContent = business.reservations.description;
+      }
+      if (els.resSeating && Array.isArray(business.reservations.seatingTypes)) {
+        els.resSeating.innerHTML = business.reservations.seatingTypes
+          .map((type) => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`)
+          .join("");
+      }
+    }
+
+    // Default reservation date = today
+    if (els.resDate) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      const isoToday = `${yyyy}-${mm}-${dd}`;
+      els.resDate.min = isoToday;
+      els.resDate.value = isoToday;
+    }
+
+    // Footer Map, Hours & Phone buttons
+    if (business.map) {
+      if (els.mapIframe && business.map.embedUrl) els.mapIframe.src = business.map.embedUrl;
+      if (els.directionsBtn && business.map.directionsUrl) {
+        els.directionsBtn.href = business.map.directionsUrl;
+      }
+    }
+    if (els.footerAddress) els.footerAddress.textContent = business.address;
+    if (els.footerAddressDetail) els.footerAddressDetail.textContent = business.address;
+    if (els.footerHours && business.hours) {
+      els.footerHours.textContent = business.hours.scheduleLabel;
+    }
+    if (els.footerPhones && Array.isArray(business.phones)) {
+      els.footerPhones.innerHTML = business.phones
+        .map(
+          (p, idx) => `
+            <a class="tel-btn" href="tel:${escapeHtml(p.tel)}" id="tel-btn-${idx + 1}">
+              <span class="tel-number">${escapeHtml(p.label)}</span>
+              <span class="tel-tag">${escapeHtml(p.tag || "Call Now")}</span>
+            </a>
+          `
+        )
+        .join("");
+    }
+    if (els.footerCopyright) {
+      const year = new Date().getFullYear();
+      els.footerCopyright.textContent = `© ${year} ${business.fullName} · ${business.neighborhood}, ${business.city}`;
+    }
+  }
+
+  function updateLiveStatusBadge() {
+    if (!els.statusBadge || !els.statusText || !business.hours) return;
+    const now = new Date();
+    const hour = now.getHours();
+    const openHour = Number(business.hours.openHour24 ?? 9);
+    const closeHour = Number(business.hours.closeHour24 ?? 23);
+
+    const isOpen = hour >= openHour && hour < closeHour;
+    if (isOpen) {
+      els.statusBadge.classList.remove("is-closed");
+      els.statusText.textContent = business.hours.openBadgeText || "Open until 11 PM";
+    } else {
+      els.statusBadge.classList.add("is-closed");
+      els.statusText.textContent = business.hours.closedBadgeText || "Opens 9 AM";
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     MENU & CATEGORY FILTERING
+     -------------------------------------------------------------------------- */
+
+  function getItemActiveVariant(item) {
+    if (!Array.isArray(item.variants) || item.variants.length === 0) {
+      return null;
+    }
+    const selectedId = state.selectedVariants[item.id] || item.variants[0].id;
+    return item.variants.find((v) => v.id === selectedId) || item.variants[0];
+  }
+
+  function makeCartKey(itemId, variantId) {
+    return variantId ? `${itemId}__${variantId}` : itemId;
+  }
+
+  function getCartQty(itemId, variantId) {
+    const entry = state.cart.get(makeCartKey(itemId, variantId));
+    return entry ? entry.qty : 0;
+  }
+
+  function getTotalItemQtyAcrossVariants(itemId) {
+    let sum = 0;
+    state.cart.forEach((entry) => {
+      if (entry.itemId === itemId) sum += entry.qty;
+    });
+    return sum;
+  }
+
+  function renderCategories() {
+    if (!els.categoryBar) return;
+
+    els.categoryBar.innerHTML = categories
+      .map((cat) => {
+        const count =
+          cat.id === "all"
+            ? menuItems.length
+            : menuItems.filter((m) => m.category === cat.id).length;
+        const isActive = state.activeCategory === cat.id;
+        return `
+          <button
+            type="button"
+            role="tab"
+            id="cat-tab-${escapeHtml(cat.id)}"
+            aria-selected="${isActive ? "true" : "false"}"
+            class="category-tab ${isActive ? "is-active" : ""}"
+            data-category-id="${escapeHtml(cat.id)}"
+          >
+            <span>${escapeHtml(cat.label)}</span>
+            <span class="category-count">(${count})</span>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  function renderMenuGrid() {
+    if (!els.menuGrid) return;
+
+    const visibleItems =
+      state.activeCategory === "all"
+        ? menuItems
+        : menuItems.filter((item) => item.category === state.activeCategory);
+
+    els.menuGrid.innerHTML = visibleItems
+      .map((item) => {
+        const activeVariant = getItemActiveVariant(item);
+        const activePrice = activeVariant ? activeVariant.price : item.price;
+        const activeVariantId = activeVariant ? activeVariant.id : null;
+        const currentQty = getCartQty(item.id, activeVariantId);
+        const anyInCart = getTotalItemQtyAcrossVariants(item.id) > 0;
+
+        const variantsHtml = Array.isArray(item.variants)
+          ? `
+            <div class="variant-selector" role="group" aria-label="${escapeHtml(item.name)} options">
+              ${item.variants
+                .map((v) => {
+                  const isSelected = activeVariant && activeVariant.id === v.id;
+                  const vQty = getCartQty(item.id, v.id);
+                  const qtySuffix = vQty > 0 ? ` · ${vQty} in order` : "";
+                  return `
+                    <button
+                      type="button"
+                      class="variant-pill ${isSelected ? "is-selected" : ""}"
+                      data-action="select-variant"
+                      data-item-id="${escapeHtml(item.id)}"
+                      data-variant-id="${escapeHtml(v.id)}"
+                      id="variant-${escapeHtml(item.id)}-${escapeHtml(v.id)}"
+                    >
+                      ${escapeHtml(v.label)} · ${formatMoney(v.price)}${escapeHtml(qtySuffix)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          `
+          : "";
+
+        const actionControlHtml =
+          currentQty > 0
+            ? `
+              <div class="qty-stepper" aria-label="Quantity selector for ${escapeHtml(item.name)}">
+                <button
+                  type="button"
+                  class="qty-btn"
+                  data-action="decrement"
+                  data-item-id="${escapeHtml(item.id)}"
+                  data-variant-id="${escapeHtml(activeVariantId || "")}"
+                  id="dec-btn-${escapeHtml(item.id)}"
+                  aria-label="Remove one ${escapeHtml(item.name)}"
+                >−</button>
+                <span class="qty-value" id="qty-val-${escapeHtml(item.id)}">${currentQty}</span>
+                <button
+                  type="button"
+                  class="qty-btn"
+                  data-action="increment"
+                  data-item-id="${escapeHtml(item.id)}"
+                  data-variant-id="${escapeHtml(activeVariantId || "")}"
+                  id="inc-btn-${escapeHtml(item.id)}"
+                  aria-label="Add one more ${escapeHtml(item.name)}"
+                >+</button>
+              </div>
+            `
+            : `
+              <button
+                type="button"
+                class="add-btn"
+                data-action="increment"
+                data-item-id="${escapeHtml(item.id)}"
+                data-variant-id="${escapeHtml(activeVariantId || "")}"
+                id="add-btn-${escapeHtml(item.id)}"
+              >
+                + Add
+              </button>
+            `;
+
+        return `
+          <article
+            class="menu-card ${anyInCart ? "has-in-cart" : ""}"
+            id="card-${escapeHtml(item.id)}"
+          >
+            <div class="menu-card-top">
+              <div class="menu-card-media">
+                <img
+                  src="${escapeHtml(item.image)}"
+                  alt="${escapeHtml(item.name)}"
+                  width="320"
+                  height="240"
+                  loading="lazy"
+                />
+              </div>
+              <div class="menu-card-body">
+                ${item.badge ? `<span class="menu-card-badge">${escapeHtml(item.badge)}</span>` : ""}
+                <h3 class="menu-card-title">${escapeHtml(item.name)}</h3>
+                <p class="menu-card-desc">${escapeHtml(item.description)}</p>
+              </div>
+            </div>
+
+            ${variantsHtml}
+
+            <div class="menu-card-footer">
+              <span class="menu-price">${formatMoney(activePrice)}</span>
+              ${actionControlHtml}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* --------------------------------------------------------------------------
+     CART MATH & STICKY BAR / DRAWER SYNC
+     -------------------------------------------------------------------------- */
+
+  function adjustCartItem(itemId, variantId, delta) {
+    const item = menuItems.find((m) => m.id === itemId);
+    if (!item) return;
+
+    let variant = null;
+    if (Array.isArray(item.variants) && item.variants.length > 0) {
+      variant =
+        item.variants.find((v) => v.id === variantId) || getItemActiveVariant(item);
+    }
+
+    const resolvedVariantId = variant ? variant.id : null;
+    const key = makeCartKey(item.id, resolvedVariantId);
+    const unitPrice = Number(variant ? variant.price : item.price) || 0;
+    const title = variant ? `${item.name} (${variant.label})` : item.name;
+
+    const existing = state.cart.get(key);
+    const nextQty = (existing ? existing.qty : 0) + delta;
+
+    if (nextQty <= 0) {
+      state.cart.delete(key);
+    } else {
+      state.cart.set(key, {
+        key,
+        itemId: item.id,
+        variantId: resolvedVariantId,
+        title,
+        unitPrice,
+        qty: nextQty
+      });
+    }
+
+    renderMenuGrid();
+    renderCartUI();
+  }
+
+  function getCartTotals() {
+    let totalCount = 0;
+    let subtotal = 0;
+    state.cart.forEach((entry) => {
+      totalCount += entry.qty;
+      subtotal += entry.qty * entry.unitPrice;
+    });
+    return { totalCount, subtotal };
+  }
+
+  function renderCartUI() {
+    const { totalCount, subtotal } = getCartTotals();
+
+    // Update Sticky Bottom Bar
+    if (els.stickyCartWrap && els.stickyCartSummary) {
+      if (totalCount > 0) {
+        const itemWord = totalCount === 1 ? "item" : "items";
+        els.stickyCartSummary.textContent = `${totalCount} ${itemWord} · ${formatMoney(subtotal)}`;
+        els.stickyCartWrap.classList.add("is-visible");
+      } else {
+        els.stickyCartWrap.classList.remove("is-visible");
+        if (els.cartDrawer && els.cartDrawer.classList.contains("is-open")) {
+          closeAllSheets();
+        }
+      }
+    }
+
+    // Update Cart Drawer List & Subtotal
+    if (els.cartSubtotalAmount) {
+      els.cartSubtotalAmount.textContent = formatMoney(subtotal);
+    }
+
+    if (els.cartItemsList) {
+      if (totalCount === 0) {
+        els.cartItemsList.innerHTML = "";
+        return;
+      }
+
+      const rows = [];
+      state.cart.forEach((entry) => {
+        const lineTotal = entry.qty * entry.unitPrice;
+        rows.push(`
+          <div class="cart-item-row" data-cart-key="${escapeHtml(entry.key)}">
+            <div class="cart-item-info">
+              <p class="cart-item-name">${escapeHtml(entry.title)}</p>
+              <p class="cart-item-price">
+                ${entry.qty} × ${formatMoney(entry.unitPrice)} — ${formatMoney(lineTotal)}
+              </p>
+            </div>
+            <div class="qty-stepper" aria-label="Adjust ${escapeHtml(entry.title)} quantity">
+              <button
+                type="button"
+                class="qty-btn"
+                data-action="drawer-decrement"
+                data-item-id="${escapeHtml(entry.itemId)}"
+                data-variant-id="${escapeHtml(entry.variantId || "")}"
+                aria-label="Decrease ${escapeHtml(entry.title)}"
+              >−</button>
+              <span class="qty-value">${entry.qty}</span>
+              <button
+                type="button"
+                class="qty-btn"
+                data-action="drawer-increment"
+                data-item-id="${escapeHtml(entry.itemId)}"
+                data-variant-id="${escapeHtml(entry.variantId || "")}"
+                aria-label="Increase ${escapeHtml(entry.title)}"
+              >+</button>
+            </div>
+          </div>
+        `);
+      });
+      els.cartItemsList.innerHTML = rows.join("");
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     DRAWER & MODAL CONTROLS
+     -------------------------------------------------------------------------- */
+
+  function openCartDrawer() {
+    if (getCartTotals().totalCount === 0) return;
+    closeReservationModal(false);
+    els.backdrop.classList.add("is-open");
+    els.cartDrawer.classList.add("is-open");
+    els.cartDrawer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("overlay-locked");
+  }
+
+  function openReservationModal() {
+    closeCartDrawer(false);
+    els.backdrop.classList.add("is-open");
+    els.resModal.classList.add("is-open");
+    els.resModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("overlay-locked");
+  }
+
+  function closeCartDrawer(clearBackdrop = true) {
+    els.cartDrawer.classList.remove("is-open");
+    els.cartDrawer.setAttribute("aria-hidden", "true");
+    if (clearBackdrop) {
+      els.backdrop.classList.remove("is-open");
+      document.body.classList.remove("overlay-locked");
+    }
+  }
+
+  function closeReservationModal(clearBackdrop = true) {
+    els.resModal.classList.remove("is-open");
+    els.resModal.setAttribute("aria-hidden", "true");
+    if (clearBackdrop) {
+      els.backdrop.classList.remove("is-open");
+      document.body.classList.remove("overlay-locked");
+    }
+  }
+
+  function closeAllSheets() {
+    closeCartDrawer(false);
+    closeReservationModal(false);
+    els.backdrop.classList.remove("is-open");
+    document.body.classList.remove("overlay-locked");
+  }
+
+  function setFulfillment(mode) {
+    state.fulfillment = mode === "delivery" ? "delivery" : "pickup";
+    const isDelivery = state.fulfillment === "delivery";
+
+    els.togglePickupBtn.classList.toggle("is-active", !isDelivery);
+    els.togglePickupBtn.setAttribute("aria-checked", String(!isDelivery));
+
+    els.toggleDeliveryBtn.classList.toggle("is-active", isDelivery);
+    els.toggleDeliveryBtn.setAttribute("aria-checked", String(isDelivery));
+
+    els.deliveryLandmarkGroup.hidden = !isDelivery;
+    if (!isDelivery) {
+      els.deliveryLandmarkInput.classList.remove("is-invalid");
+    }
+    hideFormError(els.orderFormError);
+  }
+
+  function showFormError(el, message) {
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function hideFormError(el) {
+    if (!el) return;
+    el.textContent = "";
+    el.hidden = true;
+  }
+
+  /* --------------------------------------------------------------------------
+     WHATSAPP MESSAGE & URL BUILDERS
+     -------------------------------------------------------------------------- */
+
+  function buildOrderWhatsAppMessage(customerName, landmark) {
+    const { subtotal } = getCartTotals();
+    const greetingTarget = business.greetingName || business.fullName || "Oasis Lounge";
+    const itemLines = [];
+
+    state.cart.forEach((entry) => {
+      const lineTotal = entry.qty * entry.unitPrice;
+      itemLines.push(`- ${entry.qty}x ${entry.title} — ${formatMoney(lineTotal)}`);
+    });
+
+    const typeLine =
+      state.fulfillment === "delivery"
+        ? `Type: Delivery — ${landmark}`
+        : `Type: ${business.fulfillment?.pickupLabel || "Pickup at Rice City"}`;
+
+    return [
+      `Hello ${greetingTarget}, I'd like to place an order:`,
+      ...itemLines,
+      `Subtotal: ${formatMoney(subtotal)}`,
+      typeLine,
+      `Name: ${customerName}`
+    ].join("\n");
+  }
+
+  function formatHumanDate(isoDate) {
+    if (!isoDate) return "";
+    const parts = isoDate.split("-");
+    if (parts.length !== 3) return isoDate;
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (Number.isNaN(dt.getTime())) return isoDate;
+    return dt.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function formatHumanTime(time24) {
+    if (!time24 || !time24.includes(":")) return time24;
+    const [hStr, mStr] = time24.split(":");
+    let h = Number(hStr);
+    if (Number.isNaN(h)) return time24;
+    const suffix = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return `${h}:${mStr} ${suffix}`;
+  }
+
+  function buildReservationWhatsAppMessage({ name, date, time, guests, seating }) {
+    const greetingTarget = business.greetingName || business.fullName || "Oasis Lounge";
+    return [
+      `Hello ${greetingTarget}, I'd like to book a table:`,
+      `- Seating: ${seating}`,
+      `- Date: ${formatHumanDate(date)}`,
+      `- Time: ${formatHumanTime(time)}`,
+      `- Guests: ${guests}`,
+      `Name: ${name}`
+    ].join("\n");
+  }
+
+  function buildWhatsAppUrl(message) {
+    const phone = getActiveWhatsAppNumber();
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  }
+
+  /* --------------------------------------------------------------------------
+     EVENT LISTENERS
+     -------------------------------------------------------------------------- */
+
+  function bindEvents() {
+    // Category Filter Clicks
+    els.categoryBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-category-id]");
+      if (!btn) return;
+      state.activeCategory = btn.getAttribute("data-category-id") || "all";
+      renderCategories();
+      renderMenuGrid();
+    });
+
+    // Menu Grid Variant Selection & Stepper Clicks
+    els.menuGrid.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+
+      const action = target.getAttribute("data-action");
+      const itemId = target.getAttribute("data-item-id");
+      const variantId = target.getAttribute("data-variant-id") || null;
+
+      if (action === "select-variant" && itemId && variantId) {
+        state.selectedVariants[itemId] = variantId;
+        renderMenuGrid();
+      } else if (action === "increment" && itemId) {
+        adjustCartItem(itemId, variantId, 1);
+      } else if (action === "decrement" && itemId) {
+        adjustCartItem(itemId, variantId, -1);
+      }
+    });
+
+    // Cart Drawer Item Steppers
+    els.cartItemsList.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.getAttribute("data-action");
+      const itemId = target.getAttribute("data-item-id");
+      const variantId = target.getAttribute("data-variant-id") || null;
+
+      if (action === "drawer-increment" && itemId) {
+        adjustCartItem(itemId, variantId, 1);
+      } else if (action === "drawer-decrement" && itemId) {
+        adjustCartItem(itemId, variantId, -1);
+      }
+    });
+
+    // Open / Close Drawers & Modals
+    els.stickyCartBtn.addEventListener("click", openCartDrawer);
+    els.closeCartBtn.addEventListener("click", () => closeCartDrawer(true));
+
+    els.heroBookCta.addEventListener("click", openReservationModal);
+    if (els.sectionBookCta) {
+      els.sectionBookCta.addEventListener("click", openReservationModal);
+    }
+    els.closeResBtn.addEventListener("click", () => closeReservationModal(true));
+
+    els.backdrop.addEventListener("click", closeAllSheets);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllSheets();
+    });
+
+    // Fulfillment Toggle
+    els.togglePickupBtn.addEventListener("click", () => setFulfillment("pickup"));
+    els.toggleDeliveryBtn.addEventListener("click", () => setFulfillment("delivery"));
+
+    // Clear input invalid highlights on typing
+    [
+      els.customerNameInput,
+      els.deliveryLandmarkInput,
+      els.resName,
+      els.resDate,
+      els.resTime,
+      els.resGuests
+    ].forEach((input) => {
+      if (!input) return;
+      input.addEventListener("input", () => {
+        input.classList.remove("is-invalid");
+        hideFormError(els.orderFormError);
+        hideFormError(els.resFormError);
+      });
+    });
+
+    // Submit Order -> WhatsApp
+    els.orderForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      hideFormError(els.orderFormError);
+
+      if (getCartTotals().totalCount === 0) {
+        showFormError(els.orderFormError, "Please add at least one dish to your order.");
+        return;
+      }
+
+      const customerName = els.customerNameInput.value.trim();
+      const landmark = els.deliveryLandmarkInput.value.trim();
+
+      if (!customerName) {
+        els.customerNameInput.classList.add("is-invalid");
+        els.customerNameInput.focus();
+        showFormError(els.orderFormError, "Please enter your name so the kitchen can label your order.");
+        return;
+      }
+
+      if (state.fulfillment === "delivery" && !landmark) {
+        els.deliveryLandmarkInput.classList.add("is-invalid");
+        els.deliveryLandmarkInput.focus();
+        showFormError(
+          els.orderFormError,
+          "Please enter your Tamale delivery area or nearest landmark."
+        );
+        return;
+      }
+
+      const message = buildOrderWhatsAppMessage(customerName, landmark);
+      const waUrl = buildWhatsAppUrl(message);
+      els.orderForm.setAttribute("data-last-wa-url", waUrl);
+      openWhatsAppUrl(waUrl);
+    });
+
+    // Submit Table / Private Dining Reservation -> WhatsApp
+    els.resForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      hideFormError(els.resFormError);
+
+      const name = els.resName.value.trim();
+      const date = els.resDate.value.trim();
+      const time = els.resTime.value.trim();
+      const guestsNum = Number(els.resGuests.value);
+      const seating = els.resSeating.value;
+
+      if (!name) {
+        els.resName.classList.add("is-invalid");
+        els.resName.focus();
+        showFormError(els.resFormError, "Please enter your name for the reservation.");
+        return;
+      }
+
+      if (!date) {
+        els.resDate.classList.add("is-invalid");
+        els.resDate.focus();
+        showFormError(els.resFormError, "Please select a reservation date.");
+        return;
+      }
+
+      if (!time) {
+        els.resTime.classList.add("is-invalid");
+        els.resTime.focus();
+        showFormError(els.resFormError, "Please select your arrival time.");
+        return;
+      }
+
+      if (!guestsNum || guestsNum < 1) {
+        els.resGuests.classList.add("is-invalid");
+        els.resGuests.focus();
+        showFormError(els.resFormError, "Please enter at least 1 guest.");
+        return;
+      }
+
+      const message = buildReservationWhatsAppMessage({
+        name,
+        date,
+        time,
+        guests: guestsNum,
+        seating
+      });
+      const waUrl = buildWhatsAppUrl(message);
+      els.resForm.setAttribute("data-last-wa-url", waUrl);
+      openWhatsAppUrl(waUrl);
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     BOOT
+     -------------------------------------------------------------------------- */
+
+  hydrateBusinessDetails();
+  updateLiveStatusBadge();
+  setInterval(updateLiveStatusBadge, 60 * 1000);
+  renderCategories();
+  renderMenuGrid();
+  renderCartUI();
+  bindEvents();
+})();

@@ -1,0 +1,271 @@
+/**
+ * OASIS LOUNGE BAR & RESTAURANT — ISOLATED BUSINESS & MENU DATA
+ * -------------------------------------------------------------
+ * Swap or update this single file to refresh 2026 menu pricing, switch from
+ * demo pitch mode to live production, or re-skin for a new restaurant pitch.
+ */
+
+const RESTAURANT_DATA = {
+  business: {
+    wordmark: "OASIS",
+    subtitle: "Lounge Bar & Restaurant",
+    fullName: "Oasis Lounge Bar & Restaurant",
+    greetingName: "Oasis Lounge",
+    city: "Tamale",
+    neighborhood: "Rice City, Gumani",
+    address: "846 Rice City, Gumani, Tamale",
+    currency: "GH₵",
+
+    // SAFETY RULE FOR DEMO:
+    // Keep demoMode = true while testing & pitching so test WhatsApp orders NEVER
+    // fire into Oasis's real phone (+233 54 356 4353) before they sign.
+    // Put your own or your UDS partner's WhatsApp number (digits only, country code 233)
+    // in demoWhatsappNumber below. Flip demoMode to false once the deposit lands.
+    demoMode: true,
+    demoWhatsappNumber: "233200000000",
+    liveWhatsappNumber: "233543564353",
+
+    previewBannerText:
+      "Preview Demo — Current 2026 menu prices & full drinks list will be synced before launch.",
+
+    phones: [
+      {
+        label: "+233 54 356 4353",
+        tel: "+233543564353",
+        tag: "Main Line & Orders"
+      },
+      {
+        label: "+233 20 984 6985",
+        tel: "+233209846985",
+        tag: "Reservations & Desk"
+      }
+    ],
+
+    hours: {
+      openHour24: 9,   // 9:00 AM
+      closeHour24: 23, // 11:00 PM
+      scheduleLabel: "Monday – Sunday, 9:00 AM – 11:00 PM",
+      openBadgeText: "Open until 11 PM",
+      closedBadgeText: "Opens 9 AM"
+    },
+
+    hero: {
+      socialProof: "★ 4.3 · 815+ Google Reviews · Rice City, Gumani",
+      headline: "Tamale's Favorite Lounge & Northern Kitchen.",
+      subheadline:
+        "Signature charcoal-grilled guinea fowl, fiery northern shakuya, smoky jollof, chilled drinks, and air-conditioned private dining in Gumani.",
+      image: "assets/hero-lounge.webp",
+      primaryCta: "Order Food Now",
+      secondaryCta: "Book Table / Private Dining"
+    },
+
+    fulfillment: {
+      pickupLabel: "Pickup at Rice City",
+      deliveryLabel: "Delivery in Tamale",
+      deliveryFeeNote: "Delivery rider fee paid separately on arrival",
+      landmarkPlaceholder: "e.g. Kalpohin Estate (Near Total Filling Station)"
+    },
+
+    reservations: {
+      headline: "Private Dining & Table Reservations",
+      description:
+        "Host corporate lunches, birthday dinners, NGO team gatherings, or happy hour groups in our air-conditioned Private Dining Room or Main Lounge.",
+      seatingTypes: [
+        "Main Lounge",
+        "Private Dining Room",
+        "Happy Hour / Group"
+      ]
+    },
+
+    map: {
+      embedUrl:
+        "https://maps.google.com/maps?q=Oasis%20Lounge%20Bar%20and%20Restaurant%20846%20Rice%20City%20Gumani%20Tamale&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      directionsUrl:
+        "https://www.google.com/maps/dir/?api=1&destination=Oasis+Lounge+Bar+%26+Restaurant,+846+Rice+City,+Gumani,+Tamale"
+    }
+  },
+
+  categories: [
+    { id: "all", label: "All Dishes" },
+    { id: "starters-grill", label: "Starters & Grill" },
+    { id: "northern-mains", label: "Northern & Signature Mains" },
+    { id: "fish-noodles", label: "Fish & Noodles" }
+  ],
+
+  menuItems: [
+    // 1. STARTERS & GRILL
+    {
+      id: "kelewele",
+      category: "starters-grill",
+      name: "Kelewele",
+      description:
+        "Ripe plantain cubes marinated in fresh ginger, cloves, and chili, fried golden and crisp.",
+      price: 35,
+      image: "assets/kelewele-kebab.webp",
+      badge: "Popular Starter"
+    },
+    {
+      id: "oasis-beef-samosa",
+      category: "starters-grill",
+      name: "Oasis Beef Samosa",
+      description:
+        "Crisp hand-folded pastry triangles stuffed with spiced minced beef and herbs, served with house pepper dip.",
+      price: 55,
+      image: "assets/samosa-rolls.webp"
+    },
+    {
+      id: "beef-spring-rolls",
+      category: "starters-grill",
+      name: "Beef Spring Rolls",
+      description:
+        "Crunchy golden spring rolls filled with seasoned shredded beef and julienned garden vegetables.",
+      price: 55,
+      image: "assets/samosa-rolls.webp"
+    },
+    {
+      id: "chicken-beef-kebab",
+      category: "starters-grill",
+      name: "Chicken/Beef Kebab",
+      description:
+        "Charcoal-grilled skewers dusted in aromatic northern suya spice and served with crisp red onion rings.",
+      image: "assets/kelewele-kebab.webp",
+      variants: [
+        { id: "chicken", label: "Chicken", price: 68 },
+        { id: "beef", label: "Beef", price: 68 }
+      ]
+    },
+    {
+      id: "chicken-shawarma",
+      category: "starters-grill",
+      name: "Chicken Shawarma",
+      description:
+        "Toasted flatbread wrap loaded with flame-roasted spiced chicken, crunchy slaw, and creamy garlic sauce.",
+      price: 70,
+      image: "assets/chicken-shawarma.webp",
+      badge: "Fast Favorite"
+    },
+    {
+      id: "prawn-kebab",
+      category: "starters-grill",
+      name: "Prawn Kebab",
+      description:
+        "Jumbo tiger prawn skewers flame-seared over charcoal with garlic-chili herb butter and fresh lime.",
+      price: 110,
+      image: "assets/prawn-noodles.webp"
+    },
+
+    // 2. NORTHERN & SIGNATURE MAINS
+    {
+      id: "guinea-fowl-mba-lawyer",
+      category: "northern-mains",
+      name: "Guinea Fowl – Mba Lawyer Style (Full)",
+      description:
+        "Whole local guinea fowl slow-seasoned and charcoal-roasted in our signature Mba Lawyer northern spice rub.",
+      price: 155,
+      image: "assets/guinea-fowl-shakuya.webp",
+      badge: "Northern Classic"
+    },
+    {
+      id: "guinea-fowl-shakuya",
+      category: "northern-mains",
+      name: "Guinea Fowl Shakuya",
+      description:
+        "Charcoal-grilled local guinea fowl tossed in fiery northern ginger-pepper shakuya sauce and fresh sliced onions.",
+      image: "assets/guinea-fowl-shakuya.webp",
+      badge: "House Signature",
+      variants: [
+        { id: "full", label: "Full", price: 170 },
+        { id: "half", label: "Half", price: 98 }
+      ]
+    },
+    {
+      id: "chicken-shakuya",
+      category: "northern-mains",
+      name: "Chicken Shakuya",
+      description:
+        "Succulent grilled chicken glazed in Oasis's bold northern ginger, chili, and aromatic spice shakuya reduction.",
+      image: "assets/guinea-fowl-shakuya.webp",
+      variants: [
+        { id: "full", label: "Full", price: 170 },
+        { id: "half", label: "Half", price: 98 }
+      ]
+    },
+    {
+      id: "oasis-special-jollof",
+      category: "northern-mains",
+      name: "Oasis Special Jollof",
+      description:
+        "Smoky party-style Ghanaian jollof rice served with flame-grilled spiced protein, sweet plantain, and dark shito.",
+      price: 86,
+      image: "assets/special-jollof.webp",
+      badge: "Top Seller"
+    },
+    {
+      id: "boiled-yam-alefu-palava",
+      category: "northern-mains",
+      name: "Boiled Yam & Alefu Palava Sauce",
+      description:
+        "Tender boiled Pona yam slices paired with rich northern alefu leafy greens simmered with toasted melon seeds.",
+      price: 75,
+      image: "assets/yam-palava.webp"
+    },
+    {
+      id: "beef-steak-mash-chips",
+      category: "northern-mains",
+      name: "Beef Steak with Mash/Chips",
+      description:
+        "Pan-seared tenderloin steak finished with savory peppercorn jus and your choice of crispy chips or creamy mash.",
+      image: "assets/beef-steak.webp",
+      variants: [
+        { id: "chips", label: "Chips", price: 110 },
+        { id: "mash", label: "Mash", price: 110 }
+      ]
+    },
+
+    // 3. FISH & NOODLES
+    {
+      id: "banku-and-tilapia",
+      category: "fish-noodles",
+      name: "Banku & Tilapia",
+      description:
+        "Whole charcoal-grilled tilapia scored with herbs, served alongside soft banku, hot red & green pepper, and fresh onions.",
+      image: "assets/banku-tilapia.webp",
+      badge: "Grill Favorite",
+      variants: [
+        { id: "small", label: "Small", price: 82 },
+        { id: "med", label: "Med", price: 98 },
+        { id: "large", label: "Large", price: 105 }
+      ]
+    },
+    {
+      id: "fish-shakuya",
+      category: "fish-noodles",
+      name: "Fish Shakuya",
+      description:
+        "Crisp seared fish fillets coated in Oasis's fiery northern shakuya ginger-pepper glaze and fresh onion rings.",
+      price: 105,
+      image: "assets/banku-tilapia.webp"
+    },
+    {
+      id: "oasis-special-noodles",
+      category: "fish-noodles",
+      name: "Oasis Special Noodles",
+      description:
+        "Wok-seared stir-fry noodles tossed with tender chicken, spiced beef strips, crisp bell peppers, and spring onions.",
+      price: 98,
+      image: "assets/prawn-noodles.webp"
+    },
+    {
+      id: "prawn-noodles",
+      category: "fish-noodles",
+      name: "Prawn Noodles",
+      description:
+        "Savory high-heat wok noodles loaded with succulent seared tiger prawns, scallions, and sesame-chili aromatics.",
+      price: 120,
+      image: "assets/prawn-noodles.webp",
+      badge: "Chef's Pick"
+    }
+  ]
+};
+
+window.RESTAURANT_DATA = RESTAURANT_DATA;
