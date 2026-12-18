@@ -34,6 +34,7 @@
 
   // DOM References
   const els = {
+    brandLogo: document.getElementById("brand-logo"),
     wordmark: document.getElementById("brand-wordmark"),
     subtitle: document.getElementById("brand-subtitle"),
     statusBadge: document.getElementById("live-status-badge"),
@@ -53,6 +54,7 @@
     menuGrid: document.getElementById("menu-grid"),
 
     privateDiningDesc: document.getElementById("private-dining-desc"),
+    privateDiningWatermark: document.getElementById("private-dining-watermark"),
 
     mapIframe: document.getElementById("google-map-iframe"),
     footerAddress: document.getElementById("footer-address"),
@@ -60,6 +62,7 @@
     directionsBtn: document.getElementById("get-directions-btn"),
     footerHours: document.getElementById("footer-hours"),
     footerPhones: document.getElementById("footer-phone-buttons"),
+    footerLogo: document.getElementById("footer-logo"),
     footerCopyright: document.getElementById("footer-copyright"),
 
     stickyCartWrap: document.getElementById("sticky-cart-wrap"),
@@ -135,10 +138,21 @@
   }
 
   /* --------------------------------------------------------------------------
-     STATIC BUSINESSHYDRATION & LIVE CLOCK BADGE
+     STATIC BUSINESS HYDRATION & LIVE CLOCK BADGE
      -------------------------------------------------------------------------- */
 
   function hydrateBusinessDetails() {
+    if (els.brandLogo && business.logoLight) {
+      els.brandLogo.src = business.logoLight;
+      els.brandLogo.alt = business.wordmark || "OASIS";
+    }
+    if (els.footerLogo && business.logoLight) {
+      els.footerLogo.src = business.logoLight;
+      els.footerLogo.alt = business.fullName || "Oasis Lounge";
+    }
+    if (els.privateDiningWatermark && business.logoAccent) {
+      els.privateDiningWatermark.src = business.logoAccent;
+    }
     if (els.wordmark) els.wordmark.textContent = business.wordmark;
     if (els.subtitle) els.subtitle.textContent = business.subtitle;
 

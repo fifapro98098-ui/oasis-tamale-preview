@@ -11,6 +11,8 @@ const RESTAURANT_DATA = {
     subtitle: "Lounge Bar & Restaurant",
     fullName: "Oasis Lounge Bar & Restaurant",
     greetingName: "Oasis Lounge",
+    logoLight: "assets/oasis-logo-light.webp",
+    logoAccent: "assets/oasis-logo-sand.webp",
     city: "Tamale",
     neighborhood: "Rice City, Gumani",
     address: "846 Rice City, Gumani, Tamale",

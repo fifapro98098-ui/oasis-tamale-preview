@@ -38,6 +38,10 @@ function resolveRequestPath(urlPath) {
     return path.join(ROOT_DIR, "index.html");
   }
 
+  if (cleanPath === "/favicon.ico") {
+    return path.join(ROOT_DIR, "assets", "favicon.ico");
+  }
+
   const normalized = path.posix.normalize(cleanPath).replace(/^\/+/, "");
   if (normalized.includes("..") || normalized.startsWith(".")) {
     return null;

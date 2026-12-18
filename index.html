@@ -8,7 +8,13 @@
     name="description"
     content="Order signature charcoal-grilled Guinea Fowl Shakuya, Oasis Special Jollof, Banku &amp; Tilapia, or book Private Dining at Oasis Lounge Bar &amp; Restaurant, 846 Rice City, Gumani, Tamale."
   />
-  <meta name="theme-color" content="#0D0D0F" />
+  <meta name="theme-color" content="#0A0B0D" />
+
+  <!-- Oasis Palm & Dunes Favicons -->
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
   <!-- Preconnect & Google Fonts (Playfair Display + Plus Jakarta Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,6 +25,7 @@
   />
 
   <link rel="preload" as="image" href="assets/hero-lounge.webp" />
+  <link rel="preload" as="image" href="assets/oasis-logo-light.webp" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -26,8 +33,18 @@
   <header class="topbar" id="topbar">
     <div class="container topbar-inner">
       <a href="#hero" class="brand" aria-label="Oasis Lounge Bar &amp; Restaurant Home">
-        <span class="brand-wordmark" id="brand-wordmark">OASIS</span>
-        <span class="brand-subtitle" id="brand-subtitle">Lounge Bar &amp; Restaurant</span>
+        <img
+          src="assets/oasis-logo-light.webp"
+          alt="OASIS"
+          class="brand-logo"
+          id="brand-logo"
+          width="56"
+          height="42"
+        />
+        <div class="brand-text">
+          <span class="brand-wordmark sr-only" id="brand-wordmark">OASIS</span>
+          <span class="brand-subtitle" id="brand-subtitle">Lounge Bar &amp; Restaurant</span>
+        </div>
       </a>
 
       <div class="topbar-actions">
@@ -123,6 +140,16 @@
     <section class="private-dining-strip" aria-labelledby="private-dining-heading">
       <div class="container">
         <div class="private-dining-card">
+          <img
+            src="assets/oasis-logo-sand.webp"
+            alt=""
+            aria-hidden="true"
+            class="private-dining-watermark"
+            id="private-dining-watermark"
+            width="220"
+            height="165"
+            loading="lazy"
+          />
           <div class="private-dining-copy">
             <span class="section-eyebrow">Group &amp; Corporate Hospitality</span>
             <h2 class="private-dining-title" id="private-dining-heading">
@@ -138,7 +165,7 @@
             </div>
           </div>
 
-          <div>
+          <div class="private-dining-action">
             <button
               type="button"
               class="btn btn-primary"
@@ -220,7 +247,18 @@
       </div>
 
       <div class="footer-bottom">
-        <span id="footer-copyright">© 2026 Oasis Lounge Bar &amp; Restaurant · Rice City, Gumani, Tamale</span>
+        <div class="footer-brand">
+          <img
+            src="assets/oasis-logo-light.webp"
+            alt="Oasis Lounge Bar &amp; Restaurant"
+            class="footer-logo"
+            id="footer-logo"
+            width="52"
+            height="39"
+            loading="lazy"
+          />
+          <span id="footer-copyright">© 2026 Oasis Lounge Bar &amp; Restaurant · Rice City, Gumani, Tamale</span>
+        </div>
         <span>Fast Mobile Ordering &amp; Private Dining</span>
       </div>
     </div>
