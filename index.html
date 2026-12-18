@@ -74,7 +74,16 @@
 
       <div class="container hero-content">
         <div class="social-proof-pill" id="hero-social-proof">
-          <span class="social-proof-star" aria-hidden="true">★</span>
+          <svg
+            class="ui-icon social-proof-star"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z" />
+          </svg>
           <span id="hero-social-proof-text">4.3 · 815+ Google Reviews · Rice City, Gumani</span>
         </div>
 
@@ -108,7 +117,22 @@
       <div class="container">
         <!-- Preview Demo Safety/Expectation Banner -->
         <div class="preview-banner" id="preview-demo-banner" role="status">
-          <span class="preview-banner-icon" aria-hidden="true">◆</span>
+          <svg
+            class="ui-icon preview-banner-icon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
           <span id="preview-demo-banner-text">
             Preview Demo — Current 2026 menu prices &amp; full drinks list will be synced before launch.
           </span>
@@ -190,7 +214,7 @@
       </div>
 
       <div class="footer-grid">
-        <!-- Embedded Google Maps + 1-tap Get Directions -->
+        <!-- Embedded Google Maps + My Location + 1-tap Get Directions -->
         <div class="map-card">
           <iframe
             id="google-map-iframe"
@@ -201,16 +225,81 @@
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
           <div class="map-card-bar">
-            <span class="map-address" id="footer-address">846 Rice City, Gumani, Tamale</span>
-            <a
-              id="get-directions-btn"
-              class="directions-btn"
-              href="https://www.google.com/maps/dir/?api=1&destination=Oasis+Lounge+Bar+%26+Restaurant,+846+Rice+City,+Gumani,+Tamale"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Get Directions →
-            </a>
+            <span class="map-address" id="footer-address">
+              <svg
+                class="ui-icon map-pin-icon"
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"></path>
+                <circle cx="12" cy="11" r="2.2"></circle>
+              </svg>
+              <span id="footer-address-text">846 Rice City, Gumani, Tamale</span>
+            </span>
+            <div class="map-card-actions">
+              <button
+                type="button"
+                class="locate-btn"
+                id="map-locate-btn"
+                aria-label="Find my current location and route to Oasis"
+              >
+                <svg
+                  class="ui-icon locate-icon"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 2v3"></path>
+                  <path d="M12 19v3"></path>
+                  <path d="M2 12h3"></path>
+                  <path d="M19 12h3"></path>
+                  <circle cx="12" cy="12" r="7"></circle>
+                </svg>
+                <span class="locate-btn-label" id="map-locate-label">My Location</span>
+              </button>
+              <a
+                id="get-directions-btn"
+                class="directions-btn"
+                href="https://www.google.com/maps/dir/?api=1&destination=Oasis+Lounge+Bar+%26+Restaurant,+846+Rice+City,+Gumani,+Tamale"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span id="get-directions-label">Get Directions</span>
+                <svg
+                  class="ui-icon"
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="map-location-status" id="map-location-status" role="status" hidden>
+            <span class="map-location-status-text" id="map-location-status-text"></span>
+            <button type="button" class="map-reset-btn" id="map-reset-btn" hidden>Reset Pin</button>
           </div>
         </div>
 
@@ -274,7 +363,24 @@
       aria-controls="cart-drawer"
     >
       <span class="sticky-cart-summary" id="sticky-cart-summary">0 items · GH₵ 0</span>
-      <span class="sticky-cart-cta">View Order →</span>
+      <span class="sticky-cart-cta">
+        <span>View Order</span>
+        <svg
+          class="ui-icon"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </span>
     </button>
   </div>
 
@@ -298,7 +404,21 @@
         id="close-cart-btn"
         aria-label="Close order drawer"
       >
-        ×
+        <svg
+          class="ui-icon"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
     </div>
 
@@ -339,7 +459,22 @@
           </div>
 
           <div class="delivery-fee-note" id="delivery-fee-note" hidden>
-            <span aria-hidden="true">ℹ</span>
+            <svg
+              class="ui-icon"
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
             <span id="delivery-fee-note-text">Delivery rider fee paid separately on arrival</span>
           </div>
         </div>
@@ -357,46 +492,92 @@
         </div>
 
         <div class="field-group" id="delivery-landmark-group" hidden>
-          <label class="field-label" for="order-delivery-landmark">
-            Delivery Area / Landmark in Tamale *
-          </label>
+          <div class="field-label-row">
+            <label class="field-label" for="order-delivery-landmark">
+              Delivery Area / Landmark in Tamale *
+            </label>
+          </div>
           <div class="landmark-combobox" id="landmark-combobox">
-            <div class="search-input-wrap">
-              <svg
-                class="search-input-icon"
-                viewBox="0 0 24 24"
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                type="text"
-                id="order-delivery-landmark"
-                class="field-input field-input-search"
-                placeholder="Search Tamale area or landmark (e.g. Kalpohin, UDS, Kanvili...)"
-                autocomplete="off"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-expanded="false"
-                aria-controls="landmark-suggestions"
-                aria-haspopup="listbox"
-              />
+            <div class="landmark-search-row">
+              <div class="search-input-wrap">
+                <svg
+                  class="search-input-icon"
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="text"
+                  id="order-delivery-landmark"
+                  class="field-input field-input-search"
+                  placeholder="Search Tamale area or landmark..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="landmark-suggestions"
+                  aria-haspopup="listbox"
+                />
+                <button
+                  type="button"
+                  class="search-clear-btn"
+                  id="landmark-clear-btn"
+                  aria-label="Clear delivery area"
+                  hidden
+                >
+                  <svg
+                    class="ui-icon"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
               <button
                 type="button"
-                class="search-clear-btn"
-                id="landmark-clear-btn"
-                aria-label="Clear delivery area"
-                hidden
+                class="locate-btn locate-btn-field"
+                id="delivery-locate-btn"
+                aria-label="Automatically detect my current delivery location"
               >
-                ×
+                <svg
+                  class="ui-icon locate-icon"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 2v3"></path>
+                  <path d="M12 19v3"></path>
+                  <path d="M2 12h3"></path>
+                  <path d="M19 12h3"></path>
+                  <circle cx="12" cy="12" r="7"></circle>
+                </svg>
+                <span class="locate-btn-label" id="delivery-locate-label">My Location</span>
               </button>
             </div>
 
@@ -411,7 +592,7 @@
             </div>
           </div>
           <p class="landmark-hint" id="landmark-hint">
-            Pick a Tamale area or type your exact gate / street landmark.
+            <span id="landmark-hint-text">Pick a Tamale area, tap My Location, or type your gate landmark.</span>
           </p>
         </div>
 
@@ -419,7 +600,21 @@
 
         <button type="submit" class="whatsapp-submit-btn" id="send-whatsapp-order-btn">
           <span>Send Order on WhatsApp</span>
-          <span aria-hidden="true">→</span>
+          <svg
+            class="ui-icon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
         </button>
 
         <p class="demo-route-note" id="cart-demo-route-note">
@@ -446,7 +641,21 @@
         id="close-reservation-btn"
         aria-label="Close reservation modal"
       >
-        ×
+        <svg
+          class="ui-icon"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
     </div>
 
@@ -505,7 +714,21 @@
 
         <button type="submit" class="whatsapp-submit-btn" id="send-reservation-btn">
           <span>Request Booking on WhatsApp</span>
-          <span aria-hidden="true">→</span>
+          <svg
+            class="ui-icon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
         </button>
 
         <p class="demo-route-note" id="res-demo-route-note">

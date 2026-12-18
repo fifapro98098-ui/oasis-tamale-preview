@@ -53,7 +53,7 @@ const RESTAURANT_DATA = {
     },
 
     hero: {
-      socialProof: "★ 4.3 · 815+ Google Reviews · Rice City, Gumani",
+      socialProof: "4.3 · 815+ Google Reviews · Rice City, Gumani",
       headline: "Tamale's Favorite Lounge & Northern Kitchen.",
       subheadline:
         "Signature charcoal-grilled guinea fowl, fiery northern shakuya, smoky jollof, chilled drinks, and air-conditioned private dining in Gumani.",

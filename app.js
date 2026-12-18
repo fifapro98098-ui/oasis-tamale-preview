@@ -2,7 +2,8 @@
  * OASIS LOUNGE BAR & RESTAURANT — INTERACTIVE FRONTEND APPLICATION
  * ----------------------------------------------------------------
  * Pure Vanilla JS: zero frameworks, zero dependencies, instant 3G execution.
- * Reads all restaurant config & dishes from window.RESTAURANT_DATA (menu-data.js).
+ * Strictly inline SVG icons (zero emojis). Reads all config & menu items from
+ * window.RESTAURANT_DATA (menu-data.js).
  */
 
 (function () {
@@ -18,6 +19,20 @@
   const deliveryAreas = Array.isArray(data.deliveryAreas) ? data.deliveryAreas : [];
   const CURRENCY = business.currency || "GH₵";
 
+  // Crisp inline SVG icon fragments (zero emojis / zero dingbat glyphs)
+  const ICONS = {
+    minus:
+      '<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    plus:
+      '<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    check:
+      '<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    pin:
+      '<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"></path><circle cx="12" cy="11" r="2.2"></circle></svg>',
+    alert:
+      '<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+  };
+
   // Application State
   const state = {
     activeCategory: "all",
@@ -25,7 +40,8 @@
     cart: new Map(),      // cartKey -> { key, itemId, variantId, title, unitPrice, qty }
     fulfillment: "pickup", // "pickup" | "delivery"
     landmarkHighlightIdx: -1,
-    landmarkMatches: []
+    landmarkMatches: [],
+    deliveryCoords: null // { lat: number, lng: number } when My Location is used
   };
 
   // Initialize default variant selection for multi-option menu items
@@ -60,9 +76,15 @@
     privateDiningWatermark: document.getElementById("private-dining-watermark"),
 
     mapIframe: document.getElementById("google-map-iframe"),
-    footerAddress: document.getElementById("footer-address"),
+    footerAddressText: document.getElementById("footer-address-text"),
     footerAddressDetail: document.getElementById("footer-address-detail"),
     directionsBtn: document.getElementById("get-directions-btn"),
+    directionsLabel: document.getElementById("get-directions-label"),
+    mapLocateBtn: document.getElementById("map-locate-btn"),
+    mapLocateLabel: document.getElementById("map-locate-label"),
+    mapLocationStatus: document.getElementById("map-location-status"),
+    mapLocationStatusText: document.getElementById("map-location-status-text"),
+    mapResetBtn: document.getElementById("map-reset-btn"),
     footerHours: document.getElementById("footer-hours"),
     footerPhones: document.getElementById("footer-phone-buttons"),
     footerLogo: document.getElementById("footer-logo"),
@@ -81,6 +103,7 @@
     orderForm: document.getElementById("whatsapp-order-form"),
     togglePickupBtn: document.getElementById("toggle-pickup-btn"),
     toggleDeliveryBtn: document.getElementById("toggle-delivery-btn"),
+    deliveryFeeNote: document.getElementById("delivery-fee-note"),
     deliveryFeeNoteText: document.getElementById("delivery-fee-note-text"),
     customerNameInput: document.getElementById("order-customer-name"),
     deliveryLandmarkGroup: document.getElementById("delivery-landmark-group"),
@@ -88,6 +111,8 @@
     landmarkCombobox: document.getElementById("landmark-combobox"),
     landmarkSuggestions: document.getElementById("landmark-suggestions"),
     landmarkClearBtn: document.getElementById("landmark-clear-btn"),
+    deliveryLocateBtn: document.getElementById("delivery-locate-btn"),
+    deliveryLocateLabel: document.getElementById("delivery-locate-label"),
     landmarkHint: document.getElementById("landmark-hint"),
     orderFormError: document.getElementById("order-form-error"),
     cartDemoNote: document.getElementById("cart-demo-route-note"),
@@ -145,6 +170,84 @@
   }
 
   /* --------------------------------------------------------------------------
+     REAL BROWSER GEOLOCATION & REVERSE-GEOCODING (ZERO MOCKED DATA)
+     -------------------------------------------------------------------------- */
+
+  function requestUserCoordinates() {
+    return new Promise((resolve, reject) => {
+      if (!("geolocation" in navigator)) {
+        reject(new Error("Location detection is not supported by this browser."));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          resolve({
+            lat: Number(pos.coords.latitude.toFixed(6)),
+            lng: Number(pos.coords.longitude.toFixed(6))
+          });
+        },
+        (err) => {
+          if (err && err.code === 1) {
+            reject(new Error("Location access was denied. Enable GPS permission or search your Tamale area manually."));
+          } else if (err && err.code === 2) {
+            reject(new Error("Unable to detect your GPS signal right now. Please search or type your landmark."));
+          } else if (err && err.code === 3) {
+            reject(new Error("Location request timed out. Try again or type your Tamale area."));
+          } else {
+            reject(new Error("Could not read your current location. Please type your Tamale area."));
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000
+        }
+      );
+    });
+  }
+
+  async function reverseGeocodeCoords(lat, lng) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+        lat
+      )}&lon=${encodeURIComponent(lng)}&zoom=16&addressdetails=1`;
+
+      const res = await fetch(url, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller ? controller.signal : undefined
+      });
+
+      if (!res.ok) return null;
+      const json = await res.json();
+      const addr = json && json.address ? json.address : {};
+
+      const parts = [
+        addr.road || addr.neighbourhood || addr.suburb || addr.quarter || addr.residential,
+        addr.suburb && addr.suburb !== addr.road ? addr.suburb : null,
+        addr.city || addr.town || addr.village || addr.county
+      ].filter(Boolean);
+
+      const deduped = [];
+      parts.forEach((p) => {
+        if (!deduped.some((existing) => existing.toLowerCase() === p.toLowerCase())) {
+          deduped.push(p);
+        }
+      });
+
+      return deduped.length > 0 ? deduped.join(", ") : null;
+    } catch {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /* --------------------------------------------------------------------------
      STATIC BUSINESS HYDRATION & LIVE CLOCK BADGE
      -------------------------------------------------------------------------- */
 
@@ -164,8 +267,7 @@
     if (els.subtitle) els.subtitle.textContent = business.subtitle;
 
     if (business.hero) {
-      const cleanSocial = String(business.hero.socialProof || "").replace(/^★\s*/, "");
-      if (els.heroSocialProofText) els.heroSocialProofText.textContent = cleanSocial;
+      if (els.heroSocialProofText) els.heroSocialProofText.textContent = business.hero.socialProof;
       if (els.heroHeadline) els.heroHeadline.textContent = business.hero.headline;
       if (els.heroSubheadline) els.heroSubheadline.textContent = business.hero.subheadline;
       if (els.heroImage && business.hero.image) els.heroImage.src = business.hero.image;
@@ -237,7 +339,7 @@
         els.directionsBtn.href = business.map.directionsUrl;
       }
     }
-    if (els.footerAddress) els.footerAddress.textContent = business.address;
+    if (els.footerAddressText) els.footerAddressText.textContent = business.address;
     if (els.footerAddressDetail) els.footerAddressDetail.textContent = business.address;
     if (els.footerHours && business.hours) {
       els.footerHours.textContent = business.hours.scheduleLabel;
@@ -387,7 +489,7 @@
                   data-variant-id="${escapeHtml(activeVariantId || "")}"
                   id="dec-btn-${escapeHtml(item.id)}"
                   aria-label="Remove one ${escapeHtml(item.name)}"
-                >−</button>
+                >${ICONS.minus}</button>
                 <span class="qty-value" id="qty-val-${escapeHtml(item.id)}">${currentQty}</span>
                 <button
                   type="button"
@@ -397,7 +499,7 @@
                   data-variant-id="${escapeHtml(activeVariantId || "")}"
                   id="inc-btn-${escapeHtml(item.id)}"
                   aria-label="Add one more ${escapeHtml(item.name)}"
-                >+</button>
+                >${ICONS.plus}</button>
               </div>
             `
             : `
@@ -409,7 +511,8 @@
                 data-variant-id="${escapeHtml(activeVariantId || "")}"
                 id="add-btn-${escapeHtml(item.id)}"
               >
-                + Add
+                ${ICONS.plus}
+                <span>Add</span>
               </button>
             `;
 
@@ -532,7 +635,7 @@
             <div class="cart-item-info">
               <p class="cart-item-name">${escapeHtml(entry.title)}</p>
               <p class="cart-item-price">
-                ${entry.qty} × ${formatMoney(entry.unitPrice)} — ${formatMoney(lineTotal)}
+                ${entry.qty} x ${formatMoney(entry.unitPrice)} — ${formatMoney(lineTotal)}
               </p>
             </div>
             <div class="qty-stepper" aria-label="Adjust ${escapeHtml(entry.title)} quantity">
@@ -543,7 +646,7 @@
                 data-item-id="${escapeHtml(entry.itemId)}"
                 data-variant-id="${escapeHtml(entry.variantId || "")}"
                 aria-label="Decrease ${escapeHtml(entry.title)}"
-              >−</button>
+              >${ICONS.minus}</button>
               <span class="qty-value">${entry.qty}</span>
               <button
                 type="button"
@@ -552,7 +655,7 @@
                 data-item-id="${escapeHtml(entry.itemId)}"
                 data-variant-id="${escapeHtml(entry.variantId || "")}"
                 aria-label="Increase ${escapeHtml(entry.title)}"
-              >+</button>
+              >${ICONS.plus}</button>
             </div>
           </div>
         `);
@@ -607,11 +710,9 @@
     document.body.classList.remove("overlay-locked");
   }
 
-  // Note: deliveryFeeNote element ref is queried inside setFulfillment via DOM lookup or els
   function setFulfillment(mode) {
     state.fulfillment = mode === "delivery" ? "delivery" : "pickup";
     const isDelivery = state.fulfillment === "delivery";
-    const deliveryFeeNote = document.getElementById("delivery-fee-note");
 
     els.togglePickupBtn.classList.toggle("is-active", !isDelivery);
     els.togglePickupBtn.setAttribute("aria-checked", String(!isDelivery));
@@ -619,8 +720,8 @@
     els.toggleDeliveryBtn.classList.toggle("is-active", isDelivery);
     els.toggleDeliveryBtn.setAttribute("aria-checked", String(isDelivery));
 
-    if (deliveryFeeNote) {
-      deliveryFeeNote.hidden = !isDelivery;
+    if (els.deliveryFeeNote) {
+      els.deliveryFeeNote.hidden = !isDelivery;
     }
     els.deliveryLandmarkGroup.hidden = !isDelivery;
     if (!isDelivery) {
@@ -632,7 +733,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     LIVE TAMALE DELIVERY AREA / LANDMARK SEARCH COMBOBOX
+     LIVE TAMALE DELIVERY AREA / LANDMARK SEARCH + MY LOCATION GPS
      -------------------------------------------------------------------------- */
 
   function escapeRegExp(str) {
@@ -663,7 +764,6 @@
         const haystack = `${item.area} ${item.landmark} ${item.zone}`.toLowerCase();
         const matchesAll = tokens.every((t) => haystack.includes(t));
         if (!matchesAll) return null;
-        // Prioritize area prefix matches over landmark substring matches
         const startsArea = item.area.toLowerCase().startsWith(q) ? 2 : 0;
         const inArea = item.area.toLowerCase().includes(q) ? 1 : 0;
         return { item, score: startsArea + inArea };
@@ -679,10 +779,21 @@
     els.landmarkClearBtn.hidden = els.deliveryLandmarkInput.value.length === 0;
   }
 
-  function setLandmarkHint(text, isSelected = false) {
+  function setLandmarkHint(text, mode = "default") {
     if (!els.landmarkHint) return;
-    els.landmarkHint.textContent = text;
-    els.landmarkHint.classList.toggle("is-selected", isSelected);
+    els.landmarkHint.classList.toggle("is-selected", mode === "selected");
+    els.landmarkHint.classList.toggle("is-error", mode === "error");
+
+    if (mode === "error") {
+      els.landmarkHint.setAttribute("role", "alert");
+      els.landmarkHint.innerHTML = `${ICONS.alert}<span>${escapeHtml(text)}</span>`;
+    } else if (mode === "selected") {
+      els.landmarkHint.removeAttribute("role");
+      els.landmarkHint.innerHTML = `${ICONS.check}<span>${escapeHtml(text)}</span>`;
+    } else {
+      els.landmarkHint.removeAttribute("role");
+      els.landmarkHint.innerHTML = `<span>${escapeHtml(text)}</span>`;
+    }
   }
 
   function closeLandmarkDropdown() {
@@ -692,20 +803,32 @@
     state.landmarkHighlightIdx = -1;
   }
 
-  function selectLandmarkValue(value, isPreset = false) {
+  function selectLandmarkValue(value, isPreset = false, coords = null) {
     if (!els.deliveryLandmarkInput) return;
     els.deliveryLandmarkInput.value = value;
     els.deliveryLandmarkInput.classList.remove("is-invalid");
     els.deliveryLandmarkInput.removeAttribute("aria-invalid");
+    state.deliveryCoords = coords;
+    if (els.deliveryLocateBtn) {
+      els.deliveryLocateBtn.classList.toggle("is-located", Boolean(coords));
+    }
     hideFormError(els.orderFormError);
     updateLandmarkClearButton();
     closeLandmarkDropdown();
-    setLandmarkHint(
-      isPreset
-        ? "✓ Delivery area selected — you can add your gate or house note if needed."
-        : "✓ Custom Tamale landmark set.",
-      true
-    );
+
+    if (coords) {
+      setLandmarkHint(
+        "Live GPS location detected — direct map pin will be included in your WhatsApp order.",
+        "selected"
+      );
+    } else if (isPreset) {
+      setLandmarkHint(
+        "Delivery area selected — you can add your gate or house note if needed.",
+        "selected"
+      );
+    } else {
+      setLandmarkHint("Custom Tamale landmark set.", "selected");
+    }
   }
 
   function renderLandmarkSuggestions(query) {
@@ -720,7 +843,6 @@
       isCustom: false
     }));
 
-    // Always offer a one-tap "Use custom landmark" row when typing something specific
     if (
       trimmed.length >= 2 &&
       !options.some((o) => o.value.toLowerCase() === trimmed.toLowerCase())
@@ -794,6 +916,104 @@
     });
   }
 
+  async function handleDeliveryLocate() {
+    if (!els.deliveryLocateBtn) return;
+    els.deliveryLocateBtn.disabled = true;
+    els.deliveryLocateBtn.classList.add("is-loading");
+    if (els.deliveryLocateLabel) els.deliveryLocateLabel.textContent = "Locating...";
+    setLandmarkHint("Detecting your current GPS location...", "default");
+    closeLandmarkDropdown();
+
+    try {
+      const coords = await requestUserCoordinates();
+      const placeName = await reverseGeocodeCoords(coords.lat, coords.lng);
+      const formattedValue = placeName
+        ? `${placeName} (GPS: ${coords.lat}, ${coords.lng})`
+        : `My GPS Location (${coords.lat}, ${coords.lng})`;
+      selectLandmarkValue(formattedValue, false, coords);
+    } catch (err) {
+      state.deliveryCoords = null;
+      els.deliveryLocateBtn.classList.remove("is-located");
+      setLandmarkHint(err.message || "Could not detect your location.", "error");
+    } finally {
+      els.deliveryLocateBtn.disabled = false;
+      els.deliveryLocateBtn.classList.remove("is-loading");
+      if (els.deliveryLocateLabel) els.deliveryLocateLabel.textContent = "My Location";
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     FOOTER MAP MY LOCATION + LIVE ROUTE FROM USER
+     -------------------------------------------------------------------------- */
+
+  function setMapLocationStatus(text, mode = "ok", showReset = false) {
+    if (!els.mapLocationStatus || !els.mapLocationStatusText) return;
+    els.mapLocationStatus.hidden = false;
+    els.mapLocationStatus.classList.toggle("is-error", mode === "error");
+    els.mapLocationStatus.setAttribute("role", mode === "error" ? "alert" : "status");
+
+    const icon = mode === "error" ? ICONS.alert : ICONS.pin;
+    els.mapLocationStatusText.innerHTML = `${icon}<span>${escapeHtml(text)}</span>`;
+    if (els.mapResetBtn) {
+      els.mapResetBtn.hidden = !showReset;
+    }
+  }
+
+  function resetMapToOasis() {
+    if (business.map) {
+      if (els.mapIframe && business.map.embedUrl) els.mapIframe.src = business.map.embedUrl;
+      if (els.directionsBtn && business.map.directionsUrl) {
+        els.directionsBtn.href = business.map.directionsUrl;
+      }
+    }
+    if (els.directionsLabel) els.directionsLabel.textContent = "Get Directions";
+    if (els.mapLocateBtn) els.mapLocateBtn.classList.remove("is-located");
+    if (els.mapLocationStatus) els.mapLocationStatus.hidden = true;
+  }
+
+  async function handleMapLocate() {
+    if (!els.mapLocateBtn) return;
+    els.mapLocateBtn.disabled = true;
+    els.mapLocateBtn.classList.add("is-loading");
+    if (els.mapLocateLabel) els.mapLocateLabel.textContent = "Locating...";
+
+    try {
+      const coords = await requestUserCoordinates();
+      const placeName = await reverseGeocodeCoords(coords.lat, coords.lng);
+      const destQuery = encodeURIComponent(
+        "Oasis Lounge Bar & Restaurant, 846 Rice City, Gumani, Tamale"
+      );
+      const originStr = `${coords.lat},${coords.lng}`;
+
+      if (els.directionsBtn) {
+        els.directionsBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+          originStr
+        )}&destination=${destQuery}&travelmode=driving`;
+      }
+      if (els.directionsLabel) {
+        els.directionsLabel.textContent = "Directions from You";
+      }
+      if (els.mapIframe) {
+        els.mapIframe.src = `https://maps.google.com/maps?saddr=${encodeURIComponent(
+          originStr
+        )}&daddr=${destQuery}&output=embed`;
+      }
+
+      els.mapLocateBtn.classList.add("is-located");
+      const summary = placeName
+        ? `Your location: ${placeName} — route to Oasis ready.`
+        : `Your GPS (${coords.lat}, ${coords.lng}) — route to Oasis ready.`;
+      setMapLocationStatus(summary, "ok", true);
+    } catch (err) {
+      els.mapLocateBtn.classList.remove("is-located");
+      setMapLocationStatus(err.message || "Unable to access your current location.", "error", false);
+    } finally {
+      els.mapLocateBtn.disabled = false;
+      els.mapLocateBtn.classList.remove("is-loading");
+      if (els.mapLocateLabel) els.mapLocateLabel.textContent = "My Location";
+    }
+  }
+
   function showFormError(el, message) {
     if (!el) return;
     el.textContent = message;
@@ -817,7 +1037,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     WHATSAPP MESSAGE & URL BUILDERS
+     WHATSAPP MESSAGE & URL BUILDERS (STRICTLY PLAIN TEXT, ZERO EMOJIS)
      -------------------------------------------------------------------------- */
 
   function buildOrderWhatsAppMessage(customerName, landmark) {
@@ -827,7 +1047,7 @@
 
     state.cart.forEach((entry) => {
       const lineTotal = entry.qty * entry.unitPrice;
-      itemLines.push(`• ${entry.qty}x ${entry.title} — ${formatMoney(lineTotal)}`);
+      itemLines.push(`- ${entry.qty}x ${entry.title} — ${formatMoney(lineTotal)}`);
     });
 
     const typeLine =
@@ -841,10 +1061,15 @@
       ...itemLines,
       "",
       `*Subtotal: ${formatMoney(subtotal)}*`,
-      typeLine,
-      `*Name:* ${customerName}`
+      typeLine
     ];
 
+    if (state.fulfillment === "delivery" && state.deliveryCoords) {
+      const { lat, lng } = state.deliveryCoords;
+      lines.push(`*Map Pin:* https://maps.google.com/?q=${lat},${lng}`);
+    }
+
+    lines.push(`*Name:* ${customerName}`);
     return lines.join("\n");
   }
 
@@ -877,10 +1102,10 @@
     const lines = [
       `*Table / Private Dining Booking — ${greetingTarget}*`,
       "",
-      `• *Seating:* ${seating}`,
-      `• *Date:* ${formatHumanDate(date)}`,
-      `• *Time:* ${formatHumanTime(time)}`,
-      `• *Guests:* ${guests}`,
+      `- *Seating:* ${seating}`,
+      `- *Date:* ${formatHumanDate(date)}`,
+      `- *Time:* ${formatHumanTime(time)}`,
+      `- *Guests:* ${guests}`,
       "",
       `*Name:* ${name}`
     ];
@@ -966,6 +1191,17 @@
     els.togglePickupBtn.addEventListener("click", () => setFulfillment("pickup"));
     els.toggleDeliveryBtn.addEventListener("click", () => setFulfillment("delivery"));
 
+    // My Location GPS Controls (Delivery Box + Footer Map)
+    if (els.deliveryLocateBtn) {
+      els.deliveryLocateBtn.addEventListener("click", handleDeliveryLocate);
+    }
+    if (els.mapLocateBtn) {
+      els.mapLocateBtn.addEventListener("click", handleMapLocate);
+    }
+    if (els.mapResetBtn) {
+      els.mapResetBtn.addEventListener("click", resetMapToOasis);
+    }
+
     // Live Tamale Delivery Area / Landmark Search Bar
     if (els.deliveryLandmarkInput && els.landmarkSuggestions) {
       els.deliveryLandmarkInput.addEventListener("focus", () => {
@@ -976,8 +1212,13 @@
       });
 
       els.deliveryLandmarkInput.addEventListener("input", () => {
+        state.deliveryCoords = null;
+        if (els.deliveryLocateBtn) els.deliveryLocateBtn.classList.remove("is-located");
         updateLandmarkClearButton();
-        setLandmarkHint("Pick a Tamale area or type your exact gate / street landmark.", false);
+        setLandmarkHint(
+          "Pick a Tamale area, tap My Location, or type your gate landmark.",
+          "default"
+        );
         renderLandmarkSuggestions(els.deliveryLandmarkInput.value);
       });
 
@@ -1000,12 +1241,11 @@
           const picked = state.landmarkMatches[state.landmarkHighlightIdx];
           if (picked) {
             e.preventDefault();
-            selectLandmarkValue(picked.value, !picked.isCustom);
+            selectLandmarkValue(picked.value, !picked.isCustom, null);
           }
         }
       });
 
-      // Prevent input blur before mobile tap / desktop click registers on a suggestion
       els.landmarkSuggestions.addEventListener("mousedown", (e) => {
         e.preventDefault();
       });
@@ -1016,7 +1256,7 @@
         const idx = Number(optBtn.getAttribute("data-landmark-idx"));
         const picked = state.landmarkMatches[idx];
         if (picked) {
-          selectLandmarkValue(picked.value, !picked.isCustom);
+          selectLandmarkValue(picked.value, !picked.isCustom, null);
         }
       });
 
@@ -1034,8 +1274,13 @@
     if (els.landmarkClearBtn && els.deliveryLandmarkInput) {
       els.landmarkClearBtn.addEventListener("click", () => {
         els.deliveryLandmarkInput.value = "";
+        state.deliveryCoords = null;
+        if (els.deliveryLocateBtn) els.deliveryLocateBtn.classList.remove("is-located");
         updateLandmarkClearButton();
-        setLandmarkHint("Pick a Tamale area or type your exact gate / street landmark.", false);
+        setLandmarkHint(
+          "Pick a Tamale area, tap My Location, or type your gate landmark.",
+          "default"
+        );
         renderLandmarkSuggestions("");
         els.deliveryLandmarkInput.focus();
       });
@@ -1085,7 +1330,7 @@
         flagInvalidField(
           els.deliveryLandmarkInput,
           els.orderFormError,
-          "Please enter your Tamale delivery area or nearest landmark."
+          "Please select or detect your Tamale delivery location."
         );
         return;
       }
