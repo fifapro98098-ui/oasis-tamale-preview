@@ -19,10 +19,11 @@ const RESTAURANT_DATA = {
     // SAFETY RULE FOR DEMO:
     // Keep demoMode = true while testing & pitching so test WhatsApp orders NEVER
     // fire into Oasis's real phone (+233 54 356 4353) before they sign.
-    // Put your own or your UDS partner's WhatsApp number (digits only, country code 233)
-    // in demoWhatsappNumber below. Flip demoMode to false once the deposit lands.
+    // Kept blank ("") by default so wa.me/?text=... opens WhatsApp's contact picker
+    // with the formatted order without auto-targeting any phone number.
+    // Add your test digits (233...) anytime, or flip demoMode to false at launch.
     demoMode: true,
-    demoWhatsappNumber: "233200000000",
+    demoWhatsappNumber: "",
     liveWhatsappNumber: "233543564353",
 
     previewBannerText:
