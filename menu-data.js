@@ -137,7 +137,7 @@ const RESTAURANT_DATA = {
       description:
         "Ripe plantain cubes marinated in fresh ginger, cloves, and chili, fried golden and crisp.",
       price: 35,
-      image: "assets/kelewele-kebab.webp",
+      image: "assets/kelewele.webp",
       badge: "Popular Starter"
     },
     {
@@ -156,7 +156,7 @@ const RESTAURANT_DATA = {
       description:
         "Crunchy golden spring rolls filled with seasoned shredded beef and julienned garden vegetables.",
       price: 55,
-      image: "assets/samosa-rolls.webp"
+      image: "assets/beef-spring-rolls.webp"
     },
     {
       id: "chicken-beef-kebab",
@@ -187,7 +187,7 @@ const RESTAURANT_DATA = {
       description:
         "Jumbo tiger prawn skewers flame-seared over charcoal with garlic-chili herb butter and fresh lime.",
       price: 110,
-      image: "assets/prawn-noodles.webp"
+      image: "assets/prawn-kebab.webp"
     },
 
     // 2. NORTHERN & SIGNATURE MAINS
@@ -198,7 +198,7 @@ const RESTAURANT_DATA = {
       description:
         "Whole local guinea fowl slow-seasoned and charcoal-roasted in our signature Mba Lawyer northern spice rub.",
       price: 155,
-      image: "assets/guinea-fowl-shakuya.webp",
+      image: "assets/guinea-fowl-mba-lawyer.webp",
       badge: "Northern Classic"
     },
     {
@@ -220,7 +220,7 @@ const RESTAURANT_DATA = {
       name: "Chicken Shakuya",
       description:
         "Succulent grilled chicken glazed in Oasis's bold northern ginger, chili, and aromatic spice shakuya reduction.",
-      image: "assets/guinea-fowl-shakuya.webp",
+      image: "assets/chicken-shakuya.webp",
       variants: [
         { id: "full", label: "Full", price: 170 },
         { id: "half", label: "Half", price: 98 }
@@ -280,7 +280,7 @@ const RESTAURANT_DATA = {
       description:
         "Crisp seared fish fillets coated in Oasis's fiery northern shakuya ginger-pepper glaze and fresh onion rings.",
       price: 105,
-      image: "assets/banku-tilapia.webp"
+      image: "assets/fish-shakuya.webp"
     },
     {
       id: "oasis-special-noodles",
@@ -289,7 +289,7 @@ const RESTAURANT_DATA = {
       description:
         "Wok-seared stir-fry noodles tossed with tender chicken, spiced beef strips, crisp bell peppers, and spring onions.",
       price: 98,
-      image: "assets/prawn-noodles.webp"
+      image: "assets/special-noodles.webp"
     },
     {
       id: "prawn-noodles",
