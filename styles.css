@@ -60,9 +60,56 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
   background-color: var(--bg-obsidian);
   color: var(--text-primary);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Slim, arrow-free dark-luxury scrollbars (WebKit / Chromium / Edge / Safari) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-obsidian);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(223, 193, 141, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(223, 193, 141, 0.50);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sheet-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sheet-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Firefox thin dark scrollbar (scoped so Chromium keeps custom arrow-free styling) */
+@supports (-moz-appearance: none) {
+  html,
+  .sheet-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(223, 193, 141, 0.28) #0A0B0D;
+  }
 }
 
 body {
@@ -1136,7 +1183,8 @@ a {
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--sand-border);
+  box-shadow: var(--shadow-card);
 }
 
 .map-frame {
@@ -1144,7 +1192,13 @@ a {
   height: 230px;
   border: 0;
   display: block;
-  filter: grayscale(0.32) contrast(1.06);
+  background-color: #111316;
+  filter: invert(93%) hue-rotate(180deg) brightness(88%) contrast(96%) sepia(14%) saturate(85%);
+  transition: filter 0.22s ease;
+}
+
+.map-card:hover .map-frame {
+  filter: invert(93%) hue-rotate(180deg) brightness(93%) contrast(96%) sepia(12%) saturate(90%);
 }
 
 .map-card-bar {
@@ -1154,6 +1208,7 @@ a {
   flex-wrap: wrap;
   gap: 10px;
   padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .map-address {
