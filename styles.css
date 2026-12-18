@@ -894,14 +894,32 @@ a {
   pointer-events: auto;
 }
 
-.drawer,
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-float);
+  transform: translateY(105%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .modal {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 70;
-  max-height: 90vh;
+  max-height: 92vh;
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
   background: var(--bg-card);
@@ -918,11 +936,12 @@ a {
 }
 
 .sheet-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px 14px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -954,9 +973,12 @@ a {
 }
 
 .sheet-body {
-  padding: 16px 18px 22px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  padding: 16px 18px calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Cart Items List */
@@ -1061,6 +1083,10 @@ a {
   font-weight: 600;
 }
 
+.delivery-fee-note[hidden] {
+  display: none;
+}
+
 /* Forms */
 .form-stack {
   display: flex;
@@ -1100,7 +1126,7 @@ a {
   border: 1px solid var(--border-strong);
   color: var(--chalk);
   font-size: 0.90rem;
-  transition: border-color 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .field-input::placeholder {
@@ -1112,15 +1138,17 @@ a {
   border-color: var(--sand);
 }
 
-.field-input.is-invalid {
-  border-color: var(--danger);
+.field-input.is-invalid,
+.field-input.is-invalid:focus {
+  border-color: #F25C66;
+  box-shadow: 0 0 0 3px rgba(242, 92, 102, 0.24);
 }
 
 .form-error {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--danger);
+  color: #F25C66;
 }
 
 .form-error[hidden] {
@@ -1438,7 +1466,9 @@ a {
     top: 0;
     bottom: 0;
     width: 440px;
-    max-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     border-top: none;
     border-left: 1px solid var(--sand-border);
     border-radius: 0;

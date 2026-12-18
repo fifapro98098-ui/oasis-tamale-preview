@@ -600,9 +600,11 @@
     document.body.classList.remove("overlay-locked");
   }
 
+  // Note: deliveryFeeNote element ref is queried inside setFulfillment via DOM lookup or els
   function setFulfillment(mode) {
     state.fulfillment = mode === "delivery" ? "delivery" : "pickup";
     const isDelivery = state.fulfillment === "delivery";
+    const deliveryFeeNote = document.getElementById("delivery-fee-note");
 
     els.togglePickupBtn.classList.toggle("is-active", !isDelivery);
     els.togglePickupBtn.setAttribute("aria-checked", String(!isDelivery));
@@ -610,9 +612,13 @@
     els.toggleDeliveryBtn.classList.toggle("is-active", isDelivery);
     els.toggleDeliveryBtn.setAttribute("aria-checked", String(isDelivery));
 
+    if (deliveryFeeNote) {
+      deliveryFeeNote.hidden = !isDelivery;
+    }
     els.deliveryLandmarkGroup.hidden = !isDelivery;
     if (!isDelivery) {
       els.deliveryLandmarkInput.classList.remove("is-invalid");
+      els.deliveryLandmarkInput.removeAttribute("aria-invalid");
     }
     hideFormError(els.orderFormError);
   }
@@ -629,6 +635,16 @@
     el.hidden = true;
   }
 
+  function flagInvalidField(inputEl, errorEl, message) {
+    if (inputEl) {
+      inputEl.classList.add("is-invalid");
+      inputEl.setAttribute("aria-invalid", "true");
+      inputEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      inputEl.focus();
+    }
+    showFormError(errorEl, message);
+  }
+
   /* --------------------------------------------------------------------------
      WHATSAPP MESSAGE & URL BUILDERS
      -------------------------------------------------------------------------- */
@@ -640,21 +656,25 @@
 
     state.cart.forEach((entry) => {
       const lineTotal = entry.qty * entry.unitPrice;
-      itemLines.push(`- ${entry.qty}x ${entry.title} — ${formatMoney(lineTotal)}`);
+      itemLines.push(`• ${entry.qty}x ${entry.title} — ${formatMoney(lineTotal)}`);
     });
 
     const typeLine =
       state.fulfillment === "delivery"
-        ? `Type: Delivery — ${landmark}`
-        : `Type: ${business.fulfillment?.pickupLabel || "Pickup at Rice City"}`;
+        ? `*Type:* Delivery — ${landmark}`
+        : `*Type:* ${business.fulfillment?.pickupLabel || "Pickup at Rice City"}`;
 
-    return [
-      `Hello ${greetingTarget}, I'd like to place an order:`,
+    const lines = [
+      `*New Order — ${greetingTarget}*`,
+      "",
       ...itemLines,
-      `Subtotal: ${formatMoney(subtotal)}`,
+      "",
+      `*Subtotal: ${formatMoney(subtotal)}*`,
       typeLine,
-      `Name: ${customerName}`
-    ].join("\n");
+      `*Name:* ${customerName}`
+    ];
+
+    return lines.join("\n");
   }
 
   function formatHumanDate(isoDate) {
@@ -683,14 +703,18 @@
 
   function buildReservationWhatsAppMessage({ name, date, time, guests, seating }) {
     const greetingTarget = business.greetingName || business.fullName || "Oasis Lounge";
-    return [
-      `Hello ${greetingTarget}, I'd like to book a table:`,
-      `- Seating: ${seating}`,
-      `- Date: ${formatHumanDate(date)}`,
-      `- Time: ${formatHumanTime(time)}`,
-      `- Guests: ${guests}`,
-      `Name: ${name}`
-    ].join("\n");
+    const lines = [
+      `*Table / Private Dining Booking — ${greetingTarget}*`,
+      "",
+      `• *Seating:* ${seating}`,
+      `• *Date:* ${formatHumanDate(date)}`,
+      `• *Time:* ${formatHumanTime(time)}`,
+      `• *Guests:* ${guests}`,
+      "",
+      `*Name:* ${name}`
+    ];
+
+    return lines.join("\n");
   }
 
   function buildWhatsAppUrl(message) {
@@ -777,6 +801,7 @@
       if (!input) return;
       input.addEventListener("input", () => {
         input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
         hideFormError(els.orderFormError);
         hideFormError(els.resFormError);
       });
@@ -796,16 +821,17 @@
       const landmark = els.deliveryLandmarkInput.value.trim();
 
       if (!customerName) {
-        els.customerNameInput.classList.add("is-invalid");
-        els.customerNameInput.focus();
-        showFormError(els.orderFormError, "Please enter your name so the kitchen can label your order.");
+        flagInvalidField(
+          els.customerNameInput,
+          els.orderFormError,
+          "Please enter your name so the kitchen can label your order."
+        );
         return;
       }
 
       if (state.fulfillment === "delivery" && !landmark) {
-        els.deliveryLandmarkInput.classList.add("is-invalid");
-        els.deliveryLandmarkInput.focus();
-        showFormError(
+        flagInvalidField(
+          els.deliveryLandmarkInput,
           els.orderFormError,
           "Please enter your Tamale delivery area or nearest landmark."
         );
@@ -830,30 +856,38 @@
       const seating = els.resSeating.value;
 
       if (!name) {
-        els.resName.classList.add("is-invalid");
-        els.resName.focus();
-        showFormError(els.resFormError, "Please enter your name for the reservation.");
+        flagInvalidField(
+          els.resName,
+          els.resFormError,
+          "Please enter your name for the reservation."
+        );
         return;
       }
 
       if (!date) {
-        els.resDate.classList.add("is-invalid");
-        els.resDate.focus();
-        showFormError(els.resFormError, "Please select a reservation date.");
+        flagInvalidField(
+          els.resDate,
+          els.resFormError,
+          "Please select a reservation date."
+        );
         return;
       }
 
       if (!time) {
-        els.resTime.classList.add("is-invalid");
-        els.resTime.focus();
-        showFormError(els.resFormError, "Please select your arrival time.");
+        flagInvalidField(
+          els.resTime,
+          els.resFormError,
+          "Please select your arrival time."
+        );
         return;
       }
 
       if (!guestsNum || guestsNum < 1) {
-        els.resGuests.classList.add("is-invalid");
-        els.resGuests.focus();
-        showFormError(els.resFormError, "Please enter at least 1 guest.");
+        flagInvalidField(
+          els.resGuests,
+          els.resFormError,
+          "Please enter at least 1 guest."
+        );
         return;
       }
 
@@ -875,6 +909,7 @@
      -------------------------------------------------------------------------- */
 
   hydrateBusinessDetails();
+  setFulfillment("pickup");
   updateLiveStatusBadge();
   setInterval(updateLiveStatusBadge, 60 * 1000);
   renderCategories();
