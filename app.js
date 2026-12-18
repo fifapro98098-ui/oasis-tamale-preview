@@ -1038,8 +1038,20 @@
   }
 
   /* --------------------------------------------------------------------------
-     FOOTER MAP MY LOCATION + LIVE ROUTE FROM USER
+     FOOTER MAP MY LOCATION + SCROLL-SAFE EXPLORE TOGGLE
      -------------------------------------------------------------------------- */
+
+  function setMapInteractive(enabled) {
+    const viewport = document.getElementById("map-viewport");
+    const btn = document.getElementById("map-interact-btn");
+    const label = document.getElementById("map-interact-label");
+    if (!viewport || !btn) return;
+    viewport.classList.toggle("is-interactive", enabled);
+    btn.setAttribute("aria-pressed", String(enabled));
+    if (label) {
+      label.textContent = enabled ? "Lock Map" : "Explore Map";
+    }
+  }
 
   function setMapLocationStatus(text, mode = "ok", showReset = false) {
     if (!els.mapLocationStatus || !els.mapLocationStatusText) return;
@@ -1055,11 +1067,8 @@
   }
 
   function resetMapToOasis() {
-    if (business.map) {
-      if (els.mapIframe && business.map.embedUrl) els.mapIframe.src = business.map.embedUrl;
-      if (els.directionsBtn && business.map.directionsUrl) {
-        els.directionsBtn.href = business.map.directionsUrl;
-      }
+    if (business.map && els.directionsBtn && business.map.directionsUrl) {
+      els.directionsBtn.href = business.map.directionsUrl;
     }
     if (els.directionsLabel) els.directionsLabel.textContent = "Get Directions";
     if (els.mapLocateBtn) els.mapLocateBtn.classList.remove("is-located");
@@ -1088,16 +1097,11 @@
       if (els.directionsLabel) {
         els.directionsLabel.textContent = "Directions from You";
       }
-      if (els.mapIframe) {
-        els.mapIframe.src = `https://maps.google.com/maps?saddr=${encodeURIComponent(
-          originStr
-        )}&daddr=${destQuery}&output=embed`;
-      }
 
       els.mapLocateBtn.classList.add("is-located");
       const summary = placeName
-        ? `Your location: ${placeName} — route to Oasis ready.`
-        : `Your GPS (${coords.lat}, ${coords.lng}) — route to Oasis ready.`;
+        ? `Your location: ${placeName} — tap "Directions from You" to navigate.`
+        : `GPS detected (${coords.lat}, ${coords.lng}) — tap "Directions from You" to navigate.`;
       setMapLocationStatus(summary, "ok", true);
     } catch (err) {
       els.mapLocateBtn.classList.remove("is-located");
@@ -1367,6 +1371,24 @@
     }
     if (els.mapResetBtn) {
       els.mapResetBtn.addEventListener("click", resetMapToOasis);
+    }
+
+    // Scroll-safe Map Explore / Lock toggle
+    const mapInteractBtn = document.getElementById("map-interact-btn");
+    const mapViewport = document.getElementById("map-viewport");
+    if (mapInteractBtn && mapViewport) {
+      mapInteractBtn.addEventListener("click", () => {
+        const isActive = mapViewport.classList.contains("is-interactive");
+        setMapInteractive(!isActive);
+      });
+      document.addEventListener("click", (e) => {
+        if (
+          mapViewport.classList.contains("is-interactive") &&
+          !mapViewport.contains(e.target)
+        ) {
+          setMapInteractive(false);
+        }
+      });
     }
 
     // Live Tamale Delivery Area / Landmark Search Bar

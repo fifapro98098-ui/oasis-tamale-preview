@@ -216,14 +216,43 @@
       <div class="footer-grid">
         <!-- Embedded Google Maps + My Location + 1-tap Get Directions -->
         <div class="map-card">
-          <iframe
-            id="google-map-iframe"
-            class="map-frame"
-            title="Oasis Lounge Bar and Restaurant Map — 846 Rice City, Gumani, Tamale"
-            src="https://maps.google.com/maps?q=Oasis%20Lounge%20Bar%20and%20Restaurant%20846%20Rice%20City%20Gumani%20Tamale&t=&z=15&ie=UTF8&iwloc=&output=embed"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
+          <div class="map-viewport" id="map-viewport">
+            <iframe
+              id="google-map-iframe"
+              class="map-frame"
+              title="Oasis Lounge Bar and Restaurant Map — 846 Rice City, Gumani, Tamale"
+              src="https://maps.google.com/maps?q=Oasis%20Lounge%20Bar%20and%20Restaurant%20846%20Rice%20City%20Gumani%20Tamale&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+            <button
+              type="button"
+              class="map-interact-btn"
+              id="map-interact-btn"
+              aria-pressed="false"
+            >
+              <svg
+                class="ui-icon"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="5 9 2 12 5 15"></polyline>
+                <polyline points="9 5 12 2 15 5"></polyline>
+                <polyline points="15 19 12 22 9 19"></polyline>
+                <polyline points="19 9 22 12 19 15"></polyline>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <line x1="12" y1="2" x2="12" y2="22"></line>
+              </svg>
+              <span id="map-interact-label">Explore Map</span>
+            </button>
+          </div>
           <div class="map-card-bar">
             <span class="map-address" id="footer-address">
               <svg
