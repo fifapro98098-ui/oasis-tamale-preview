@@ -688,25 +688,104 @@
         <div class="form-row-2">
           <div class="field-group">
             <label class="field-label" for="res-guests">Number of Guests *</label>
-            <input
-              type="number"
-              id="res-guests"
-              class="field-input"
-              min="1"
-              max="120"
-              value="4"
-              inputmode="numeric"
-              required
-            />
+            <div class="guests-stepper">
+              <button
+                type="button"
+                class="guests-step-btn"
+                id="res-guests-dec"
+                aria-label="Decrease guests"
+              >
+                <svg
+                  class="ui-icon"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <input
+                type="number"
+                id="res-guests"
+                class="field-input guests-input"
+                min="1"
+                max="120"
+                value="4"
+                inputmode="numeric"
+                required
+              />
+              <button
+                type="button"
+                class="guests-step-btn"
+                id="res-guests-inc"
+                aria-label="Increase guests"
+              >
+                <svg
+                  class="ui-icon"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="res-seating">Seating Type *</label>
-            <select id="res-seating" class="field-input" required>
-              <option value="Main Lounge">Main Lounge</option>
-              <option value="Private Dining Room">Private Dining Room</option>
-              <option value="Happy Hour / Group">Happy Hour / Group</option>
-            </select>
+            <label class="field-label" id="res-seating-field-label" for="res-seating-trigger">
+              Seating Type *
+            </label>
+            <input type="hidden" id="res-seating" value="Main Lounge" />
+            <div class="custom-select" id="seating-select">
+              <button
+                type="button"
+                id="res-seating-trigger"
+                class="field-input custom-select-trigger"
+                role="combobox"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="res-seating-menu"
+                aria-labelledby="res-seating-field-label res-seating-label"
+              >
+                <span class="custom-select-value" id="res-seating-label">Main Lounge</span>
+                <svg
+                  class="ui-icon custom-select-chevron"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <div
+                class="custom-select-menu"
+                id="res-seating-menu"
+                role="listbox"
+                aria-labelledby="res-seating-field-label"
+                hidden
+              >
+                <!-- Populated dynamically from menu-data.js -->
+              </div>
+            </div>
           </div>
         </div>
 

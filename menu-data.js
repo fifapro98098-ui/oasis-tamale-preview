@@ -74,9 +74,18 @@ const RESTAURANT_DATA = {
       description:
         "Host corporate lunches, birthday dinners, NGO team gatherings, or happy hour groups in our air-conditioned Private Dining Room or Main Lounge.",
       seatingTypes: [
-        "Main Lounge",
-        "Private Dining Room",
-        "Happy Hour / Group"
+        {
+          label: "Main Lounge",
+          note: "Signature seating, bar service & evening ambiance"
+        },
+        {
+          label: "Private Dining Room",
+          note: "Air-conditioned VIP room for corporate & birthday groups"
+        },
+        {
+          label: "Happy Hour / Group",
+          note: "Reserved group tables for cocktails & sharing platters"
+        }
       ]
     },
 

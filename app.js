@@ -41,7 +41,9 @@
     fulfillment: "pickup", // "pickup" | "delivery"
     landmarkHighlightIdx: -1,
     landmarkMatches: [],
-    deliveryCoords: null // { lat: number, lng: number } when My Location is used
+    deliveryCoords: null, // { lat: number, lng: number } when My Location is used
+    seatingOptions: [],
+    seatingHighlightIdx: 0
   };
 
   // Initialize default variant selection for multi-option menu items
@@ -124,7 +126,13 @@
     resDate: document.getElementById("res-date"),
     resTime: document.getElementById("res-time"),
     resGuests: document.getElementById("res-guests"),
+    resGuestsDec: document.getElementById("res-guests-dec"),
+    resGuestsInc: document.getElementById("res-guests-inc"),
     resSeating: document.getElementById("res-seating"),
+    seatingSelect: document.getElementById("seating-select"),
+    resSeatingTrigger: document.getElementById("res-seating-trigger"),
+    resSeatingLabel: document.getElementById("res-seating-label"),
+    resSeatingMenu: document.getElementById("res-seating-menu"),
     resFormError: document.getElementById("res-form-error"),
     resDemoNote: document.getElementById("res-demo-route-note")
   };
@@ -309,15 +317,22 @@
       }
     }
 
-    // Reservation options
+    // Reservation options (supports both { label, note } objects and plain strings)
     if (business.reservations) {
       if (els.privateDiningDesc && business.reservations.description) {
         els.privateDiningDesc.textContent = business.reservations.description;
       }
-      if (els.resSeating && Array.isArray(business.reservations.seatingTypes)) {
-        els.resSeating.innerHTML = business.reservations.seatingTypes
-          .map((type) => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`)
-          .join("");
+      if (Array.isArray(business.reservations.seatingTypes)) {
+        state.seatingOptions = business.reservations.seatingTypes.map((entry) =>
+          typeof entry === "string"
+            ? { label: entry, note: "" }
+            : { label: entry.label || "", note: entry.note || "" }
+        );
+        const initialLabel = state.seatingOptions[0]
+          ? state.seatingOptions[0].label
+          : "Main Lounge";
+        selectSeatingType(initialLabel, false);
+        renderSeatingMenu();
       }
     }
 
@@ -695,12 +710,92 @@
   }
 
   function closeReservationModal(clearBackdrop = true) {
+    closeSeatingMenu();
     els.resModal.classList.remove("is-open");
     els.resModal.setAttribute("aria-hidden", "true");
     if (clearBackdrop) {
       els.backdrop.classList.remove("is-open");
       document.body.classList.remove("overlay-locked");
     }
+  }
+
+  /* --------------------------------------------------------------------------
+     BESPOKE SEATING TYPE DROPDOWN & GUESTS STEPPER
+     -------------------------------------------------------------------------- */
+
+  function renderSeatingMenu() {
+    if (!els.resSeatingMenu) return;
+    const currentVal = els.resSeating ? els.resSeating.value : "";
+
+    els.resSeatingMenu.innerHTML = state.seatingOptions
+      .map((opt, idx) => {
+        const isSelected = opt.label === currentVal;
+        const isHighlighted = idx === state.seatingHighlightIdx;
+        return `
+          <button
+            type="button"
+            role="option"
+            aria-selected="${isSelected ? "true" : "false"}"
+            class="custom-select-option ${isSelected ? "is-selected" : ""} ${isHighlighted ? "is-highlighted" : ""}"
+            data-seating-idx="${idx}"
+          >
+            <span class="custom-select-option-copy">
+              <span class="custom-select-option-title">${escapeHtml(opt.label)}</span>
+              ${opt.note ? `<span class="custom-select-option-note">${escapeHtml(opt.note)}</span>` : ""}
+            </span>
+            <span class="custom-select-check">${ICONS.check}</span>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  function openSeatingMenu() {
+    if (!els.resSeatingMenu || !els.resSeatingTrigger || !els.seatingSelect) return;
+    const currentVal = els.resSeating ? els.resSeating.value : "";
+    const selectedIdx = state.seatingOptions.findIndex((o) => o.label === currentVal);
+    state.seatingHighlightIdx = selectedIdx >= 0 ? selectedIdx : 0;
+    renderSeatingMenu();
+    els.resSeatingMenu.hidden = false;
+    els.seatingSelect.classList.add("is-open");
+    els.resSeatingTrigger.setAttribute("aria-expanded", "true");
+    els.resSeatingMenu.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closeSeatingMenu() {
+    if (!els.resSeatingMenu || !els.resSeatingTrigger || !els.seatingSelect) return;
+    els.resSeatingMenu.hidden = true;
+    els.seatingSelect.classList.remove("is-open");
+    els.resSeatingTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  function selectSeatingType(label, shouldClose = true) {
+    if (els.resSeating) els.resSeating.value = label;
+    if (els.resSeatingLabel) els.resSeatingLabel.textContent = label;
+    if (shouldClose) {
+      closeSeatingMenu();
+    }
+    renderSeatingMenu();
+  }
+
+  function highlightSeatingOption(nextIdx) {
+    if (!els.resSeatingMenu || state.seatingOptions.length === 0) return;
+    const total = state.seatingOptions.length;
+    state.seatingHighlightIdx = ((nextIdx % total) + total) % total;
+    const nodes = els.resSeatingMenu.querySelectorAll("[data-seating-idx]");
+    nodes.forEach((node, idx) => {
+      node.classList.toggle("is-highlighted", idx === state.seatingHighlightIdx);
+    });
+  }
+
+  function adjustGuests(delta) {
+    if (!els.resGuests) return;
+    const current = Number(els.resGuests.value) || 1;
+    const next = Math.min(120, Math.max(1, current + delta));
+    els.resGuests.value = String(next);
+    els.resGuests.classList.remove("is-invalid");
+    els.resGuests.removeAttribute("aria-invalid");
+    hideFormError(els.resFormError);
   }
 
   function closeAllSheets() {
@@ -1179,6 +1274,11 @@
     els.backdrop.addEventListener("click", closeAllSheets);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (els.resSeatingMenu && !els.resSeatingMenu.hidden) {
+          closeSeatingMenu();
+          if (els.resSeatingTrigger) els.resSeatingTrigger.focus();
+          return;
+        }
         if (els.landmarkSuggestions && !els.landmarkSuggestions.hidden) {
           closeLandmarkDropdown();
           return;
@@ -1186,6 +1286,73 @@
         closeAllSheets();
       }
     });
+
+    // Guests Stepper Controls
+    if (els.resGuestsDec) {
+      els.resGuestsDec.addEventListener("click", () => adjustGuests(-1));
+    }
+    if (els.resGuestsInc) {
+      els.resGuestsInc.addEventListener("click", () => adjustGuests(1));
+    }
+
+    // Bespoke Seating Type Dropdown
+    if (els.resSeatingTrigger && els.resSeatingMenu) {
+      els.resSeatingTrigger.addEventListener("click", () => {
+        if (els.resSeatingMenu.hidden) {
+          openSeatingMenu();
+        } else {
+          closeSeatingMenu();
+        }
+      });
+
+      els.resSeatingTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (els.resSeatingMenu.hidden) {
+            openSeatingMenu();
+          } else {
+            highlightSeatingOption(state.seatingHighlightIdx + 1);
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (els.resSeatingMenu.hidden) {
+            openSeatingMenu();
+          } else {
+            highlightSeatingOption(state.seatingHighlightIdx - 1);
+          }
+        } else if (e.key === "Enter" || e.key === " ") {
+          if (!els.resSeatingMenu.hidden) {
+            e.preventDefault();
+            const picked = state.seatingOptions[state.seatingHighlightIdx];
+            if (picked) {
+              selectSeatingType(picked.label, true);
+              els.resSeatingTrigger.focus();
+            }
+          }
+        }
+      });
+
+      els.resSeatingMenu.addEventListener("click", (e) => {
+        const optBtn = e.target.closest("[data-seating-idx]");
+        if (!optBtn) return;
+        const idx = Number(optBtn.getAttribute("data-seating-idx"));
+        const picked = state.seatingOptions[idx];
+        if (picked) {
+          selectSeatingType(picked.label, true);
+          els.resSeatingTrigger.focus();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          els.seatingSelect &&
+          !els.seatingSelect.contains(e.target) &&
+          !els.resSeatingMenu.hidden
+        ) {
+          closeSeatingMenu();
+        }
+      });
+    }
 
     // Fulfillment Toggle
     els.togglePickupBtn.addEventListener("click", () => setFulfillment("pickup"));

@@ -608,6 +608,11 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-card:hover .menu-card-media img {
+  transform: scale(1.045);
 }
 
 .menu-card-body {
@@ -1138,7 +1143,7 @@ a {
   border: 1px solid var(--border-strong);
   color: var(--chalk);
   font-size: 1rem; /* 16px prevents iOS Safari auto-zoom on focus */
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .field-input::placeholder {
@@ -1148,12 +1153,207 @@ a {
 .field-input:focus {
   outline: none;
   border-color: var(--sand);
+  box-shadow: 0 0 0 3px rgba(223, 193, 141, 0.15);
 }
 
 .field-input.is-invalid,
 .field-input.is-invalid:focus {
   border-color: #F25C66;
   box-shadow: 0 0 0 3px rgba(242, 92, 102, 0.24);
+}
+
+/* Date & Time pickers tinted to Desert Sand */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.78;
+  filter: sepia(0.45) saturate(1.4) brightness(1.05);
+  transition: opacity 0.15s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Refined global keyboard focus rings (never ugly OS blue) */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 2px;
+}
+
+/* Tactile Number of Guests Stepper */
+.guests-stepper {
+  display: flex;
+  align-items: stretch;
+  min-height: 46px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.guests-stepper:focus-within {
+  border-color: var(--sand);
+  box-shadow: 0 0 0 3px rgba(223, 193, 141, 0.15);
+}
+
+.guests-step-btn {
+  width: 42px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sand);
+  background: rgba(246, 241, 231, 0.03);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.guests-step-btn:hover {
+  background: var(--sand-soft);
+  color: var(--chalk);
+}
+
+.guests-step-btn:active {
+  background: rgba(223, 193, 141, 0.24);
+}
+
+.guests-input {
+  border: none !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  min-height: 44px;
+  padding: 8px 4px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.guests-input::-webkit-inner-spin-button,
+.guests-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Bespoke Dark-Luxury Custom Dropdown (Seating Type) */
+.custom-select {
+  position: relative;
+}
+
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.custom-select-trigger:hover {
+  border-color: rgba(223, 193, 141, 0.55);
+  background: #12151A;
+}
+
+.custom-select.is-open .custom-select-trigger {
+  border-color: var(--sand);
+  box-shadow: 0 0 0 3px rgba(223, 193, 141, 0.16);
+  background: #12151A;
+}
+
+.custom-select-value {
+  font-weight: 600;
+  color: var(--chalk);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-select-chevron {
+  color: var(--sand);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.custom-select.is-open .custom-select-chevron {
+  transform: rotate(180deg);
+}
+
+.custom-select-menu {
+  margin-top: 6px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background: #101216;
+  border: 1px solid var(--sand-border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(246, 241, 231, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.custom-select-menu[hidden] {
+  display: none;
+}
+
+.custom-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: var(--chalk);
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+  border: 1px solid transparent;
+}
+
+.custom-select-option:hover,
+.custom-select-option.is-highlighted {
+  background: rgba(223, 193, 141, 0.12);
+}
+
+.custom-select-option.is-selected {
+  background: rgba(223, 193, 141, 0.16);
+  border-color: rgba(223, 193, 141, 0.32);
+}
+
+.custom-select-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.custom-select-option-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--chalk);
+  line-height: 1.25;
+}
+
+.custom-select-option.is-selected .custom-select-option-title {
+  color: var(--sand);
+}
+
+.custom-select-option-note {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.custom-select-check {
+  color: var(--sand);
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease;
+}
+
+.custom-select-option.is-selected .custom-select-check {
+  opacity: 1;
 }
 
 .ui-icon {
