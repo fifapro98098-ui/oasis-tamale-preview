@@ -220,25 +220,21 @@ a {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 12px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 251, 242, 0.16) 0%,
-    rgba(223, 193, 141, 0.09) 100%
-  );
-  border: 1px solid rgba(223, 193, 141, 0.44);
+  background: linear-gradient(145deg, #FBF8F1 0%, #EFE4CC 100%);
+  border: 1.5px solid rgba(223, 193, 141, 0.85);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 16px rgba(223, 193, 141, 0.16);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    0 3px 16px rgba(223, 193, 141, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
 }
 
 .brand:hover .brand-logo-badge {
-  border-color: rgba(223, 193, 141, 0.72);
+  border-color: #F2DBB0;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 20px rgba(223, 193, 141, 0.28);
+    0 4px 20px rgba(223, 193, 141, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .brand-logo {
@@ -246,7 +242,7 @@ a {
   width: auto;
   flex-shrink: 0;
   object-fit: contain;
-  filter: brightness(1.18) contrast(1.12) drop-shadow(0 0 6px rgba(223, 193, 141, 0.48));
+  filter: contrast(1.08);
 }
 
 .brand-text {
@@ -370,10 +366,14 @@ a {
     linear-gradient(180deg, rgba(10, 11, 13, 0.58) 0%, rgba(10, 11, 13, 0.78) 54%, #0A0B0D 100%);
 }
 
-.hero-content {
+.hero-container {
   position: relative;
   z-index: 1;
+}
+
+.hero-content {
   max-width: 650px;
+  margin: 0;
 }
 
 .social-proof-pill {
@@ -2159,21 +2159,18 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border-radius: 10px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 251, 242, 0.12) 0%,
-    rgba(223, 193, 141, 0.06) 100%
-  );
-  border: 1px solid rgba(223, 193, 141, 0.30);
+  background: linear-gradient(145deg, #FBF8F1 0%, #EFE4CC 100%);
+  border: 1px solid rgba(223, 193, 141, 0.72);
+  box-shadow: 0 2px 10px rgba(223, 193, 141, 0.16);
 }
 
 .footer-logo {
   height: 30px;
   width: auto;
   flex-shrink: 0;
-  filter: brightness(1.14) contrast(1.08) drop-shadow(0 0 4px rgba(223, 193, 141, 0.35));
+  filter: contrast(1.06);
 }
 
 /* ==========================================================================

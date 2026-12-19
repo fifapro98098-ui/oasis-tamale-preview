@@ -276,12 +276,13 @@
      -------------------------------------------------------------------------- */
 
   function hydrateBusinessDetails() {
-    if (els.brandLogo && business.logoLight) {
-      els.brandLogo.src = business.logoLight;
+    const plaqueLogo = business.logoDark || business.logoLight;
+    if (els.brandLogo && plaqueLogo) {
+      els.brandLogo.src = plaqueLogo;
       els.brandLogo.alt = business.wordmark || "OASIS";
     }
-    if (els.footerLogo && business.logoLight) {
-      els.footerLogo.src = business.logoLight;
+    if (els.footerLogo && plaqueLogo) {
+      els.footerLogo.src = plaqueLogo;
       els.footerLogo.alt = business.fullName || "Oasis Lounge";
     }
     if (els.privateDiningWatermark && business.logoAccent) {

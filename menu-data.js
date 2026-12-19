@@ -11,6 +11,7 @@ const RESTAURANT_DATA = {
     subtitle: "Lounge Bar & Restaurant",
     fullName: "Oasis Lounge Bar & Restaurant",
     greetingName: "Oasis Lounge",
+    logoDark: "assets/oasis-logo-dark.webp",
     logoLight: "assets/oasis-logo-light.webp",
     logoAccent: "assets/oasis-logo-sand.webp",
     city: "Tamale",
