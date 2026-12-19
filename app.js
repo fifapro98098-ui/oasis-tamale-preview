@@ -694,9 +694,18 @@
      DRAWER & MODAL CONTROLS
      -------------------------------------------------------------------------- */
 
+  function resetSheetScroll(sheetEl) {
+    if (!sheetEl) return;
+    const bodyEl = sheetEl.querySelector(".sheet-body");
+    const headerEl = sheetEl.querySelector(".sheet-header");
+    if (bodyEl) bodyEl.scrollTop = 0;
+    if (headerEl) headerEl.classList.remove("is-scrolled");
+  }
+
   function openCartDrawer() {
     if (getCartTotals().totalCount === 0) return;
     closeReservationModal(false);
+    resetSheetScroll(els.cartDrawer);
     els.backdrop.classList.add("is-open");
     els.cartDrawer.classList.add("is-open");
     els.cartDrawer.setAttribute("aria-hidden", "false");
@@ -705,6 +714,7 @@
 
   function openReservationModal() {
     closeCartDrawer(false);
+    resetSheetScroll(els.resModal);
     els.backdrop.classList.add("is-open");
     els.resModal.classList.add("is-open");
     els.resModal.setAttribute("aria-hidden", "false");
@@ -1537,6 +1547,21 @@
       els.sectionBookCta.addEventListener("click", openReservationModal);
     }
     els.closeResBtn.addEventListener("click", () => closeReservationModal(true));
+
+    // Elevate fixed sheet header cleanly when body scrolls underneath it
+    [els.cartDrawer, els.resModal].forEach((sheetEl) => {
+      if (!sheetEl) return;
+      const bodyEl = sheetEl.querySelector(".sheet-body");
+      const headerEl = sheetEl.querySelector(".sheet-header");
+      if (!bodyEl || !headerEl) return;
+      bodyEl.addEventListener(
+        "scroll",
+        () => {
+          headerEl.classList.toggle("is-scrolled", bodyEl.scrollTop > 4);
+        },
+        { passive: true }
+      );
+    });
 
     els.backdrop.addEventListener("click", closeAllSheets);
     document.addEventListener("keydown", (e) => {
