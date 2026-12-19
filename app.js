@@ -43,7 +43,9 @@
     landmarkMatches: [],
     deliveryCoords: null, // { lat: number, lng: number } when My Location is used
     seatingOptions: [],
-    seatingHighlightIdx: 0
+    seatingHighlightIdx: 0,
+    calViewYear: new Date().getFullYear(),
+    calViewMonth: new Date().getMonth()
   };
 
   // Initialize default variant selection for multi-option menu items
@@ -116,6 +118,8 @@
     deliveryLocateBtn: document.getElementById("delivery-locate-btn"),
     deliveryLocateLabel: document.getElementById("delivery-locate-label"),
     landmarkHint: document.getElementById("landmark-hint"),
+    deliveryNoteGroup: document.getElementById("delivery-note-group"),
+    deliveryNoteInput: document.getElementById("order-delivery-note"),
     orderFormError: document.getElementById("order-form-error"),
     cartDemoNote: document.getElementById("cart-demo-route-note"),
 
@@ -123,8 +127,20 @@
     closeResBtn: document.getElementById("close-reservation-btn"),
     resForm: document.getElementById("reservation-form"),
     resName: document.getElementById("res-name"),
+    datetimePickerBlock: document.getElementById("datetime-picker-block"),
     resDate: document.getElementById("res-date"),
+    resDateTrigger: document.getElementById("res-date-trigger"),
+    resDateLabel: document.getElementById("res-date-label"),
+    resDatePopover: document.getElementById("res-date-popover"),
+    calPrevBtn: document.getElementById("cal-prev-btn"),
+    calNextBtn: document.getElementById("cal-next-btn"),
+    calMonthLabel: document.getElementById("cal-month-label"),
+    calDaysGrid: document.getElementById("cal-days-grid"),
     resTime: document.getElementById("res-time"),
+    resTimeTrigger: document.getElementById("res-time-trigger"),
+    resTimeLabel: document.getElementById("res-time-label"),
+    resTimePopover: document.getElementById("res-time-popover"),
+    timeSlotsContainer: document.getElementById("time-slots-container"),
     resGuests: document.getElementById("res-guests"),
     resGuestsDec: document.getElementById("res-guests-dec"),
     resGuestsInc: document.getElementById("res-guests-inc"),
@@ -336,16 +352,11 @@
       }
     }
 
-    // Default reservation date = today
-    if (els.resDate) {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, "0");
-      const dd = String(today.getDate()).padStart(2, "0");
-      const isoToday = `${yyyy}-${mm}-${dd}`;
-      els.resDate.min = isoToday;
-      els.resDate.value = isoToday;
-    }
+    // Default reservation date = today & default time = 7:00 PM
+    selectReservationDate(getTodayISO(), false);
+    selectReservationTime("19:00", false);
+    renderCalendar();
+    renderTimeSlots();
 
     // Footer Map, Hours & Phone buttons
     if (business.map) {
@@ -711,12 +722,252 @@
 
   function closeReservationModal(clearBackdrop = true) {
     closeSeatingMenu();
+    closeDatePopover();
+    closeTimePopover();
     els.resModal.classList.remove("is-open");
     els.resModal.setAttribute("aria-hidden", "true");
     if (clearBackdrop) {
       els.backdrop.classList.remove("is-open");
       document.body.classList.remove("overlay-locked");
     }
+  }
+
+  /* --------------------------------------------------------------------------
+     BESPOKE DATE CALENDAR & TIME SLOT PICKERS (OASIS HOURS 9 AM - 11 PM)
+     -------------------------------------------------------------------------- */
+
+  function toISODate(dt) {
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function getTodayISO() {
+    return toISODate(new Date());
+  }
+
+  function addDaysISO(days) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + days);
+    return toISODate(dt);
+  }
+
+  function getWeekendISO() {
+    const dt = new Date();
+    const day = dt.getDay(); // 0=Sun..6=Sat
+    if (day === 6 || day === 0) return toISODate(dt);
+    const daysUntilSat = 6 - day;
+    dt.setDate(dt.getDate() + daysUntilSat);
+    return toISODate(dt);
+  }
+
+  function formatCompactDate(isoDate) {
+    if (!isoDate) return "Select Date";
+    const parts = isoDate.split("-");
+    if (parts.length !== 3) return isoDate;
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (Number.isNaN(dt.getTime())) return isoDate;
+    return dt.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short"
+    });
+  }
+
+  function updateQuickDateChips() {
+    if (!els.resDatePopover || !els.resDate) return;
+    const current = els.resDate.value;
+    const todayIso = getTodayISO();
+    const tomorrowIso = addDaysISO(1);
+    const weekendIso = getWeekendISO();
+
+    els.resDatePopover.querySelectorAll("[data-quick-date]").forEach((btn) => {
+      const kind = btn.getAttribute("data-quick-date");
+      const target =
+        kind === "today" ? todayIso : kind === "tomorrow" ? tomorrowIso : weekendIso;
+      btn.classList.toggle("is-active", current === target);
+    });
+  }
+
+  function renderCalendar() {
+    if (!els.calDaysGrid || !els.calMonthLabel) return;
+    const year = state.calViewYear;
+    const month = state.calViewMonth;
+    const todayIso = getTodayISO();
+    const selectedIso = els.resDate ? els.resDate.value : todayIso;
+
+    const firstDay = new Date(year, month, 1);
+    const monthTitle = firstDay.toLocaleDateString("en-GB", {
+      month: "long",
+      year: "numeric"
+    });
+    els.calMonthLabel.textContent = monthTitle;
+
+    // Disable previous month button if viewing current month or earlier
+    const now = new Date();
+    if (els.calPrevBtn) {
+      els.calPrevBtn.disabled =
+        year < now.getFullYear() ||
+        (year === now.getFullYear() && month <= now.getMonth());
+    }
+
+    // Monday-first offset (Mon=0..Sun=6)
+    const startWeekday = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const cells = [];
+    for (let i = 0; i < startWeekday; i += 1) {
+      cells.push('<span class="cal-spacer" aria-hidden="true"></span>');
+    }
+
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const isPast = iso < todayIso;
+      const isToday = iso === todayIso;
+      const isSelected = iso === selectedIso;
+      const classes = [
+        "cal-day",
+        isToday ? "is-today" : "",
+        isSelected ? "is-selected" : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      cells.push(`
+        <button
+          type="button"
+          class="${classes}"
+          data-cal-date="${iso}"
+          ${isPast ? "disabled" : ""}
+          aria-pressed="${isSelected ? "true" : "false"}"
+        >${d}</button>
+      `);
+    }
+
+    els.calDaysGrid.innerHTML = cells.join("");
+    updateQuickDateChips();
+  }
+
+  function selectReservationDate(isoDate, shouldClose = true) {
+    if (!isoDate) return;
+    if (els.resDate) els.resDate.value = isoDate;
+    if (els.resDateLabel) els.resDateLabel.textContent = formatCompactDate(isoDate);
+    if (els.resDateTrigger) {
+      els.resDateTrigger.classList.remove("is-invalid");
+      els.resDateTrigger.removeAttribute("aria-invalid");
+    }
+    const parts = isoDate.split("-");
+    if (parts.length === 3) {
+      state.calViewYear = Number(parts[0]);
+      state.calViewMonth = Number(parts[1]) - 1;
+    }
+    hideFormError(els.resFormError);
+    renderCalendar();
+    if (shouldClose) closeDatePopover();
+  }
+
+  function openDatePopover() {
+    if (!els.resDatePopover || !els.resDateTrigger) return;
+    closeTimePopover();
+    closeSeatingMenu();
+    renderCalendar();
+    els.resDatePopover.hidden = false;
+    els.resDateTrigger.classList.add("is-active-trigger");
+    els.resDateTrigger.setAttribute("aria-expanded", "true");
+    els.resDatePopover.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closeDatePopover() {
+    if (!els.resDatePopover || !els.resDateTrigger) return;
+    els.resDatePopover.hidden = true;
+    els.resDateTrigger.classList.remove("is-active-trigger");
+    els.resDateTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  const TIME_SLOT_GROUPS = [
+    {
+      label: "Morning & Brunch",
+      slots: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"]
+    },
+    {
+      label: "Lunch & Afternoon",
+      slots: [
+        "12:00", "12:30", "13:00", "13:30", "14:00",
+        "14:30", "15:00", "15:30", "16:00", "16:30"
+      ]
+    },
+    {
+      label: "Happy Hour & Evening Lounge",
+      slots: [
+        "17:00", "17:30", "18:00", "18:30", "19:00", "19:30",
+        "20:00", "20:30", "21:00", "21:30", "22:00", "22:30"
+      ]
+    }
+  ];
+
+  function renderTimeSlots() {
+    if (!els.timeSlotsContainer) return;
+    const selectedTime = els.resTime ? els.resTime.value : "19:00";
+
+    els.timeSlotsContainer.innerHTML = TIME_SLOT_GROUPS.map((group) => {
+      const buttons = group.slots
+        .map((t24) => {
+          const isSelected = t24 === selectedTime;
+          return `
+            <button
+              type="button"
+              role="option"
+              aria-selected="${isSelected ? "true" : "false"}"
+              class="time-slot-btn ${isSelected ? "is-selected" : ""}"
+              data-time-slot="${t24}"
+            >${escapeHtml(formatHumanTime(t24))}</button>
+          `;
+        })
+        .join("");
+
+      return `
+        <div>
+          <div class="time-group-label">${escapeHtml(group.label)}</div>
+          <div class="time-slot-grid">${buttons}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectReservationTime(time24, shouldClose = true) {
+    if (!time24) return;
+    if (els.resTime) els.resTime.value = time24;
+    if (els.resTimeLabel) els.resTimeLabel.textContent = formatHumanTime(time24);
+    if (els.resTimeTrigger) {
+      els.resTimeTrigger.classList.remove("is-invalid");
+      els.resTimeTrigger.removeAttribute("aria-invalid");
+    }
+    hideFormError(els.resFormError);
+    renderTimeSlots();
+    if (shouldClose) closeTimePopover();
+  }
+
+  function openTimePopover() {
+    if (!els.resTimePopover || !els.resTimeTrigger) return;
+    closeDatePopover();
+    closeSeatingMenu();
+    renderTimeSlots();
+    els.resTimePopover.hidden = false;
+    els.resTimeTrigger.classList.add("is-active-trigger");
+    els.resTimeTrigger.setAttribute("aria-expanded", "true");
+    els.resTimePopover.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const activeBtn = els.resTimePopover.querySelector(".time-slot-btn.is-selected");
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function closeTimePopover() {
+    if (!els.resTimePopover || !els.resTimeTrigger) return;
+    els.resTimePopover.hidden = true;
+    els.resTimeTrigger.classList.remove("is-active-trigger");
+    els.resTimeTrigger.setAttribute("aria-expanded", "false");
   }
 
   /* --------------------------------------------------------------------------
@@ -752,6 +1003,8 @@
 
   function openSeatingMenu() {
     if (!els.resSeatingMenu || !els.resSeatingTrigger || !els.seatingSelect) return;
+    closeDatePopover();
+    closeTimePopover();
     const currentVal = els.resSeating ? els.resSeating.value : "";
     const selectedIdx = state.seatingOptions.findIndex((o) => o.label === currentVal);
     state.seatingHighlightIdx = selectedIdx >= 0 ? selectedIdx : 0;
@@ -819,6 +1072,9 @@
       els.deliveryFeeNote.hidden = !isDelivery;
     }
     els.deliveryLandmarkGroup.hidden = !isDelivery;
+    if (els.deliveryNoteGroup) {
+      els.deliveryNoteGroup.hidden = !isDelivery;
+    }
     if (!isDelivery) {
       els.deliveryLandmarkInput.classList.remove("is-invalid");
       els.deliveryLandmarkInput.removeAttribute("aria-invalid");
@@ -913,16 +1169,19 @@
 
     if (coords) {
       setLandmarkHint(
-        "Live GPS location detected — direct map pin will be included in your WhatsApp order.",
+        "Live GPS pin detected — add an optional gate or rider note below.",
         "selected"
       );
     } else if (isPreset) {
       setLandmarkHint(
-        "Delivery area selected — you can add your gate or house note if needed.",
+        "Delivery area selected — add an optional gate or rider note below.",
         "selected"
       );
     } else {
-      setLandmarkHint("Custom Tamale landmark set.", "selected");
+      setLandmarkHint(
+        "Custom Tamale landmark set — add an optional gate or rider note below.",
+        "selected"
+      );
     }
   }
 
@@ -1139,7 +1398,7 @@
      WHATSAPP MESSAGE & URL BUILDERS (STRICTLY PLAIN TEXT, ZERO EMOJIS)
      -------------------------------------------------------------------------- */
 
-  function buildOrderWhatsAppMessage(customerName, landmark) {
+  function buildOrderWhatsAppMessage(customerName, landmark, deliveryNote = "") {
     const { subtotal } = getCartTotals();
     const greetingTarget = business.greetingName || business.fullName || "Oasis Lounge";
     const itemLines = [];
@@ -1162,6 +1421,10 @@
       `*Subtotal: ${formatMoney(subtotal)}*`,
       typeLine
     ];
+
+    if (state.fulfillment === "delivery" && deliveryNote) {
+      lines.push(`*Delivery Note:* ${deliveryNote}`);
+    }
 
     if (state.fulfillment === "delivery" && state.deliveryCoords) {
       const { lat, lng } = state.deliveryCoords;
@@ -1278,6 +1541,16 @@
     els.backdrop.addEventListener("click", closeAllSheets);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (els.resDatePopover && !els.resDatePopover.hidden) {
+          closeDatePopover();
+          if (els.resDateTrigger) els.resDateTrigger.focus();
+          return;
+        }
+        if (els.resTimePopover && !els.resTimePopover.hidden) {
+          closeTimePopover();
+          if (els.resTimeTrigger) els.resTimeTrigger.focus();
+          return;
+        }
         if (els.resSeatingMenu && !els.resSeatingMenu.hidden) {
           closeSeatingMenu();
           if (els.resSeatingTrigger) els.resSeatingTrigger.focus();
@@ -1288,6 +1561,108 @@
           return;
         }
         closeAllSheets();
+      }
+    });
+
+    // Bespoke Date Calendar & Time Slot Pickers
+    if (els.resDateTrigger && els.resDatePopover) {
+      els.resDateTrigger.addEventListener("click", () => {
+        if (els.resDatePopover.hidden) {
+          openDatePopover();
+        } else {
+          closeDatePopover();
+        }
+      });
+
+      if (els.calPrevBtn) {
+        els.calPrevBtn.addEventListener("click", () => {
+          const now = new Date();
+          let nextMonth = state.calViewMonth - 1;
+          let nextYear = state.calViewYear;
+          if (nextMonth < 0) {
+            nextMonth = 11;
+            nextYear -= 1;
+          }
+          if (
+            nextYear < now.getFullYear() ||
+            (nextYear === now.getFullYear() && nextMonth < now.getMonth())
+          ) {
+            return;
+          }
+          state.calViewYear = nextYear;
+          state.calViewMonth = nextMonth;
+          renderCalendar();
+        });
+      }
+
+      if (els.calNextBtn) {
+        els.calNextBtn.addEventListener("click", () => {
+          let nextMonth = state.calViewMonth + 1;
+          let nextYear = state.calViewYear;
+          if (nextMonth > 11) {
+            nextMonth = 0;
+            nextYear += 1;
+          }
+          state.calViewYear = nextYear;
+          state.calViewMonth = nextMonth;
+          renderCalendar();
+        });
+      }
+
+      els.resDatePopover.addEventListener("click", (e) => {
+        const quickBtn = e.target.closest("[data-quick-date]");
+        if (quickBtn) {
+          const preset = quickBtn.getAttribute("data-quick-date");
+          let targetIso = getTodayISO();
+          if (preset === "tomorrow") {
+            targetIso = addDaysISO(1);
+          } else if (preset === "weekend") {
+            targetIso = getWeekendISO();
+          }
+          selectReservationDate(targetIso, true);
+          els.resDateTrigger.focus();
+          return;
+        }
+
+        const dayBtn = e.target.closest("[data-cal-date]");
+        if (dayBtn && !dayBtn.disabled) {
+          const iso = dayBtn.getAttribute("data-cal-date");
+          if (iso) {
+            selectReservationDate(iso, true);
+            els.resDateTrigger.focus();
+          }
+        }
+      });
+    }
+
+    if (els.resTimeTrigger && els.resTimePopover) {
+      els.resTimeTrigger.addEventListener("click", () => {
+        if (els.resTimePopover.hidden) {
+          openTimePopover();
+        } else {
+          closeTimePopover();
+        }
+      });
+
+      els.resTimePopover.addEventListener("click", (e) => {
+        const slotBtn = e.target.closest("[data-time-slot]");
+        if (!slotBtn) return;
+        const slot = slotBtn.getAttribute("data-time-slot");
+        if (slot) {
+          selectReservationTime(slot, true);
+          els.resTimeTrigger.focus();
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (els.datetimePickerBlock && !els.datetimePickerBlock.contains(e.target)) {
+        if (els.resDatePopover && !els.resDatePopover.hidden) {
+          closeDatePopover();
+        }
+        if (els.resTimePopover && !els.resTimePopover.hidden) {
+          closeTimePopover();
+        }
       }
     });
 
@@ -1405,7 +1780,7 @@
         if (els.deliveryLocateBtn) els.deliveryLocateBtn.classList.remove("is-located");
         updateLandmarkClearButton();
         setLandmarkHint(
-          "Pick a Tamale area, tap My Location, or type your gate landmark.",
+          "Pick a Tamale area, tap My Location, or type your area — add gate details below.",
           "default"
         );
         renderLandmarkSuggestions(els.deliveryLandmarkInput.value);
@@ -1467,7 +1842,7 @@
         if (els.deliveryLocateBtn) els.deliveryLocateBtn.classList.remove("is-located");
         updateLandmarkClearButton();
         setLandmarkHint(
-          "Pick a Tamale area, tap My Location, or type your gate landmark.",
+          "Pick a Tamale area, tap My Location, or type your area — add gate details below.",
           "default"
         );
         renderLandmarkSuggestions("");
@@ -1479,9 +1854,8 @@
     [
       els.customerNameInput,
       els.deliveryLandmarkInput,
+      els.deliveryNoteInput,
       els.resName,
-      els.resDate,
-      els.resTime,
       els.resGuests
     ].forEach((input) => {
       if (!input) return;
@@ -1505,6 +1879,7 @@
 
       const customerName = els.customerNameInput.value.trim();
       const landmark = els.deliveryLandmarkInput.value.trim();
+      const deliveryNote = els.deliveryNoteInput ? els.deliveryNoteInput.value.trim() : "";
 
       if (!customerName) {
         flagInvalidField(
@@ -1524,7 +1899,7 @@
         return;
       }
 
-      const message = buildOrderWhatsAppMessage(customerName, landmark);
+      const message = buildOrderWhatsAppMessage(customerName, landmark, deliveryNote);
       const waUrl = buildWhatsAppUrl(message);
       els.orderForm.setAttribute("data-last-wa-url", waUrl);
       openWhatsAppUrl(waUrl);
@@ -1552,7 +1927,7 @@
 
       if (!date) {
         flagInvalidField(
-          els.resDate,
+          els.resDateTrigger,
           els.resFormError,
           "Please select a reservation date."
         );
@@ -1561,7 +1936,7 @@
 
       if (!time) {
         flagInvalidField(
-          els.resTime,
+          els.resTimeTrigger,
           els.resFormError,
           "Please select your arrival time."
         );
